@@ -4,9 +4,10 @@ import FormBlock from '@justinguese/astro-kit/FormBlock.astro';
 import ConversionTracking from '@justinguese/astro-kit/ConversionTracking.astro';
 import SectionHeader from '@justinguese/astro-kit/SectionHeader.astro';
 import { site } from '../config/site';
+import { PILOT_CTA } from '../lib/angebot';
 
 const title = 'Kontakt | konforme-ki.de';
-const description = 'Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Compliance-Tarif? Schreiben Sie uns.';
+const description = 'Fragen zu Schritt 01 (Deutschland-Inferenz & Compliance), zum Pilotprojekt für Ihr eigenes Modell oder zu unseren Tarifen? Schreiben Sie uns.';
 ---
 <Site title={title} description={description}>
   <section class="bg-canvas-deep border-b border-line">
@@ -15,7 +16,7 @@ const description = 'Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Complia
         as="h1"
         eyebrow="Kontakt"
         title="Lassen Sie uns reden."
-        lead="Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Compliance-Tarif? Schreiben Sie uns — wir antworten in der Regel innerhalb eines Werktages."
+        lead="Fragen zur Deutschland-Inferenz, zu den Compliance-Unterlagen oder zum Pilotprojekt für Ihr eigenes Modell? Schreiben Sie uns — wir antworten in der Regel innerhalb eines Werktages."
         size="lg"
         align="center"
       />
@@ -49,11 +50,11 @@ const description = 'Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Complia
             />
           </div>
           <div>
-            <label for="firma" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Kanzlei / Praxis</label>
+            <label for="firma" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Unternehmen / Kanzlei / Praxis</label>
             <input
               id="firma" name="firma" type="text" required autocomplete="organization"
               class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink placeholder-ink-faint focus:outline-none focus:border-accent"
-              placeholder="Name Ihrer Kanzlei / Praxis"
+              placeholder="Name Ihres Unternehmens / Ihrer Kanzlei / Praxis"
             />
           </div>
         </div>
@@ -63,15 +64,16 @@ const description = 'Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Complia
           <input
             id="email" name="email" type="email" required autocomplete="email"
             class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink placeholder-ink-faint focus:outline-none focus:border-accent"
-            placeholder="sie@kanzlei.de"
+            placeholder="sie@unternehmen.de"
           />
         </div>
 
         <div class="grid sm:grid-cols-2 gap-5">
           <div>
-            <label for="berufsgruppe" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Berufsgruppe</label>
+            <label for="berufsgruppe" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Branche / Berufsgruppe</label>
             <select id="berufsgruppe" name="berufsgruppe" class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink focus:outline-none focus:border-accent">
               <option value="">Bitte wählen</option>
+              <option value="unternehmen">Unternehmen / Mittelstand</option>
               <option value="steuerberatung">Steuerberatung</option>
               <option value="rechtsanwaltschaft">Rechtsanwaltschaft</option>
               <option value="arztpraxis">Arzt- / Zahnarztpraxis</option>
@@ -93,6 +95,52 @@ const description = 'Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Complia
           </div>
         </div>
 
+        <fieldset id="eigenmodell-felder" disabled class="hidden border-0 border-t border-line pt-5 space-y-5">
+          <legend class="font-mono text-xs uppercase tracking-wider text-accent pb-1">Angaben zum Pilotprojekt (optional)</legend>
+
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="anbieter_heute" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">
+                Aktueller KI-Anbieter <span class="normal-case font-sans text-ink-faint/80">(optional)</span>
+              </label>
+              <select id="anbieter_heute" name="anbieter_heute" class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink focus:outline-none focus:border-accent">
+                <option value="">Bitte wählen</option>
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="azure_openai">Azure OpenAI</option>
+                <option value="google">Google</option>
+                <option value="mistral">Mistral</option>
+                <option value="anderes">anderes</option>
+                <option value="noch_keiner">noch keiner</option>
+              </select>
+            </div>
+            <div>
+              <label for="api_kosten_monat" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">
+                Monatliche API-Kosten <span class="normal-case font-sans text-ink-faint/80">(optional)</span>
+              </label>
+              <select id="api_kosten_monat" name="api_kosten_monat" class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink focus:outline-none focus:border-accent">
+                <option value="">Bitte wählen</option>
+                <option value="unter_500">&lt; €500</option>
+                <option value="500_2000">€500–2.000</option>
+                <option value="2000_10000">€2.000–10.000</option>
+                <option value="ueber_10000">&gt; €10.000</option>
+                <option value="weiss_nicht">weiß nicht</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="aufgabe" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">
+              Welche wiederkehrende Aufgabe soll das Modell übernehmen? <span class="normal-case font-sans text-ink-faint/80">(optional)</span>
+            </label>
+            <textarea
+              id="aufgabe" name="aufgabe" rows="3"
+              class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink placeholder-ink-faint focus:outline-none focus:border-accent"
+              placeholder="z. B. Schriftsätze vorstrukturieren, Belege klassifizieren, E-Mails vorsortieren …"
+            ></textarea>
+          </div>
+        </fieldset>
+
         <div>
           <label for="message" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Nachricht</label>
           <textarea
@@ -111,34 +159,52 @@ const description = 'Fragen zum Onboarding, zum Sidecar-Einsatz oder zum Complia
     </div>
   </section>
 
-  <script is:inline>
+  <script is:inline define:vars={{ pilotCta: PILOT_CTA }}>
     (() => {
       const params = new URLSearchParams(window.location.search);
       const interesse = params.get('interesse');
 
       const copy = {
+        eigenmodell: {
+          title: pilotCta,
+          lead: 'Wir nehmen aktuell wenige Pilotprojekte für eigene Modelle an: auf Ihren Daten, Ihren Aufgaben und Ihren freigegebenen Beispielen (Opt-in), trainiert in der EU und vorab auf Ihren eigenen Testfällen geprüft. Senden Sie uns kurz Ihre Eckdaten.',
+        },
         onboarding: 'Sie interessieren sich für den §203-/DSGVO-Machbarkeits-Check (€1.900–9.000) — senden Sie uns kurz Ihre Kontaktdaten, wir vereinbaren ein Erstgespräch.',
-        sidecar: 'Sie möchten den Sidecar neben Ihrer bestehenden KI-Lösung einsetzen — senden Sie uns kurz Ihre Kontaktdaten, wir klären die Details.',
-        router: 'Sie interessieren sich für den Router — einen Endpunkt mit wählbarer Schutzstufe — senden Sie uns kurz Ihre Kontaktdaten.',
+        sidecar: 'Sie möchten unser deutsches Gateway neben Ihrer bestehenden KI-Lösung einsetzen — senden Sie uns kurz Ihre Kontaktdaten, wir klären die Details.',
+        router: 'Sie interessieren sich für unser deutsches Gateway (Schritt 01: konform werden per base_url) — senden Sie uns kurz Ihre Kontaktdaten.',
         compliance: 'Sie interessieren sich für den Compliance-Tarif (€290/Monat) — senden Sie uns kurz Ihre Kontaktdaten.',
         'einstufung-deutschland-inferenz': 'Das Einstufungs-Quiz empfiehlt Ihnen Deutschland-Inferenz — senden Sie uns kurz Ihre Kontaktdaten, wir senden Ihnen das Ergebnis inklusive Unterlagenliste zu.',
-        'einstufung-router': 'Das Einstufungs-Quiz empfiehlt Ihnen den Router — senden Sie uns kurz Ihre Kontaktdaten, wir senden Ihnen das Ergebnis inklusive Unterlagenliste zu.',
-        'einstufung-sidecar': 'Das Einstufungs-Quiz empfiehlt Ihnen den Sidecar — senden Sie uns kurz Ihre Kontaktdaten, wir senden Ihnen das Ergebnis inklusive Unterlagenliste zu.',
+        'einstufung-router': 'Sie interessieren sich für die Einstufung zum deutschen Gateway und unseren Compliance-Unterlagen — senden Sie uns kurz Ihre Kontaktdaten, wir senden Ihnen die Unterlagenliste zu.',
+        'einstufung-sidecar': 'Sie interessieren sich für das deutsche Gateway neben Ihrer bestehenden KI-Lösung — senden Sie uns kurz Ihre Kontaktdaten, wir senden Ihnen die Unterlagenliste zu.',
         'de-inferenz-test': 'Sie interessieren sich für den kostenlosen Test-Zugang zur Deutschland-Inferenz (Qwen3.8-27B, 5 Mio. Token/Monat) — senden Sie uns kurz Ihre Kontaktdaten.',
         'de-inferenz-compliance': 'Sie interessieren sich für den Deutschland-Inferenz-Tarif Compliance (€290/Monat, 25 Mio. Token inklusive) — senden Sie uns kurz Ihre Kontaktdaten.',
         'de-inferenz-dediziert': 'Sie interessieren sich für eine dedizierte GPU für Deutschland-Inferenz (ab €2.900/Monat) — senden Sie uns kurz Ihre Kontaktdaten, wir vereinbaren ein Erstgespräch.',
       };
 
-      if (interesse && copy[interesse]) {
-        // SectionHeader's lead paragraph has no id hook — this page has
-        // exactly one SectionHeader, so the class is unambiguous.
+      const eintrag = interesse ? copy[interesse] : null;
+      if (eintrag) {
+        const titleText = typeof eintrag === 'string' ? null : eintrag.title;
+        const leadText = typeof eintrag === 'string' ? eintrag : eintrag.lead;
+        // SectionHeader's title/lead have no id hooks — this page has
+        // exactly one SectionHeader, so the classes are unambiguous.
+        if (titleText) {
+          const headerTitle = document.querySelector('.df-head__title');
+          if (headerTitle) headerTitle.textContent = titleText;
+        }
         const preHeader = document.querySelector('.df-head__lead');
-        if (preHeader) preHeader.textContent = copy[interesse];
+        if (preHeader && leadText) preHeader.textContent = leadText;
         const interesseField = document.getElementById('interesse-field');
         if (interesseField) interesseField.value = interesse;
         // FormBlock's _next field has no id — select it by attribute instead.
         const nextField = document.querySelector('.kontakt-form input[name="_next"]');
-        if (nextField) nextField.value = nextField.value + `&interesse=${interesse}`;
+        if (nextField) nextField.value = nextField.value + `&interesse=${encodeURIComponent(interesse)}`;
+      }
+
+      const eigenmodellFelder = document.getElementById('eigenmodell-felder');
+      if (eigenmodellFelder instanceof HTMLFieldSetElement) {
+        const istEigenmodell = interesse === 'eigenmodell';
+        eigenmodellFelder.classList.toggle('hidden', !istEigenmodell);
+        eigenmodellFelder.disabled = !istEigenmodell;
       }
 
       // Zeigt Erfolg/versteckt Formular; Analytics und URL-Aufräumen

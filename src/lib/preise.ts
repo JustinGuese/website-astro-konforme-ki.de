@@ -18,8 +18,8 @@ export interface Tarif {
   hinweis?: string;
 }
 
-/** `/#zugang` mit Tarif-Attribution — siehe `Tarif.tarifId`. */
-export const zugangHref = (tarifId: string) => `/?tarif=${tarifId}#zugang`;
+/** `/deutschland-inferenz#zugang` mit Tarif-Attribution — siehe `Tarif.tarifId`. */
+export const zugangHref = (tarifId: string) => `/deutschland-inferenz?tarif=${tarifId}#zugang`;
 
 /**
  * `/kasse` mit Produkt-Auswahl — für die drei Tarife mit fixem Stripe-Preis
@@ -63,7 +63,7 @@ export const LEITER: Stufe[] = [
       'Direkt an Ihren DSB weiterleitbar',
       'Nur E-Mail, keine weiteren Angaben',
     ],
-    cta: { label: 'Checkliste anfordern', href: '/#checkliste' },
+    cta: { label: 'Checkliste anfordern', href: '/eu-ki-recht#infografik' },
   },
   {
     nummer: '02',

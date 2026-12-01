@@ -6,6 +6,64 @@
 > the company or the proof trail. _Nachweis_ is now exclusively the noun, which is what
 > makes it the strongest word on the site. Never reintroduce it as an absender.
 
+## Repositionierung 2026-12-01 — erst konform, dann eigenes Modell
+
+> **Supersedes the 2026-09-15 §203 repositioning and the 2026-08-26 nine selling points
+> (both kept below as history).** `src/lib/angebot.ts` is the single source of truth.
+> Neither the nine selling points nor „Kostenlos testen" is canonical any more.
+
+### Motto & rationale
+
+- **Motto (dominant — H1, `<title>` lead, closing band, OG description):** **„Aus Ihrer ChatGPT-Rechnung wird Ihre eigene KI."** (`MOTTO`)
+- **Trademark-safe fallback (ads, Meta review, anywhere „ChatGPT" is risky):** **„Aus Ihrer KI-Rechnung wird Ihre eigene KI."** (`MOTTO_NEUTRAL`)
+- **Short form (secondary tagline / marquee / closing band):** **„Hören Sie auf, KI zu mieten. Besitzen Sie sie."** (`MOTTO_KURZ`)
+- **Trademark note (`MARKEN_HINWEIS`):** *ChatGPT ist eine Marke der OpenAI, L.L.C. konforme-ki.de steht in keiner Verbindung zu OpenAI.* (Kurzform: *ChatGPT ist eine Marke der OpenAI, L.L.C.; kein Bezug zu OpenAI.*)
+
+Why this motto works:
+1. It starts from the bill the buyer already feels every month instead of selling abstract compliance.
+2. It turns existing API/chat usage into the buyer's own model with zero migration — „konform" is how we get there safely (Step 1), not a competing headline.
+3. „Own" (*Ihre eigene KI*) is the one thing US/EU rental platforms cannot credibly promise because their business model depends on recurring token rent and lock-in.
+
+### The concept & the 3 steps
+
+One concept, three sequential steps (not three competing products — `/router`, `/sidecar`, `/einstufung`, `/integrationen`, and `/mittelstand/*` are removed and redirect to `/`):
+
+1. **Konform werden (`01`, `status: 'verfuegbar'`, `ab €0`)** — Existing AI calls (OpenAI, Claude, …) run through our German OpenAI-compatible gateway — change one `base_url`. From day 1: AVV, §203 documents, hash-chained audit trail (*der Nachweis*). Everything shipped today (`Kette`, `RekordKarte`, `/unterlagen`, `LEITER` €0/€39/€290, `/deutschland-inferenz` free tier) belongs to this step.
+2. **Eigenes Modell (`02`, `status: 'pilot'`, `auf Anfrage`)** — From the customer's tasks, data, and approved examples (opt-in only), we train a small open model in the EU. Before any switch: evaluation on **the customer's own test cases** („Evals sind das Produkt"). If it does not match the bar, the customer stays on the large model — and stays compliant.
+3. **Behalten (`03`, `status: 'pilot'`, `auf Anfrage`)** — We operate the model on our hardware in Germany — or the customer downloads the weights (`safetensors`, open base-model license e.g. Apache-2.0) and runs it on their own server (Offline-Box as premium „auf Anfrage"). No lock-in, no cloud binding. `LIEFERUMFANG`: `modellgewichte`, `basismodell_lizenz`, `eval_bericht`, `trainingsprotokoll`, `betrieb`.
+
+CTAs:
+- Primary CTA site-wide: **„Pilotprojekt anfragen"** (`PILOT_CTA` → `/kontakt?interesse=eigenmodell`, reusing the `kontakt` form).
+- Secondary CTA on homepage / closing band: **„Kostenlos konform starten"** (`START_CTA` → `/deutschland-inferenz#zugang`).
+- `/deutschland-inferenz` stays as „Schritt 1 + 3: wo Ihr Modell läuft" (running ads and `/eu-inferenz` redirect point there).
+
+### Audience & market gaps
+
+- **Audience:** German Mittelstand and regulated firms (including § 203 StGB Berufsgeheimnisträger) **without ML teams** — CTOs and Geschäftsführer who do not write training code, not ML engineers.
+- **Gap 1 — Developer fine-tuning platforms:** Competitors sell to ML engineers and run in US clouds; a Mittelstand CTO has neither the ML staff nor a legal path to send proprietary workflows there.
+- **Gap 2 — EU inference providers:** European players sell tokens and hosting (inference), not the path from day-one compliant gateway usage to an owned, eval-verified model.
+- **Gap 3 — Neutral, non-cloud-bound ownership:** No lock-in to our GPUs or any hyperscaler — the customer receives downloadable weights, an open license, an eval report on their own test cases, and a hash-chained training log.
+
+### Hard copy guardrails (verbatim from `PLAN-eigenmodell.md`)
+
+- **No numbers that aren't real.** No „80 % günstiger", no savings %, no eval/benchmark scores, no customer names, no testimonials, no latency figures. Write „Ihre Rechnung pro Anfrage sinkt, weil ein kleines Modell weniger kostet" — qualitative only.
+- **Unshipped = Pilot.** Fine-tuning is not built yet. Every mention of Step 2/3 is framed as **Pilotprogramm** („wir nehmen aktuell wenige Pilotprojekte an"). Never `verfuegbar`, never „sofort".
+- **No distillation claim.** Never say „wir trainieren auf den Antworten von GPT/Claude" (OpenAI/Anthropic ToS forbid training competing models on outputs). Say „auf Ihren Daten, Ihren Aufgaben und Ihren freigegebenen Beispielen".
+- **Training data is opt-in.** The gateway logs content only if the customer enables it for the pilot; the Deutschland-Inferenz 0-day retention claim stays true for everyone else.
+- **Competitors as categories only** („US-Fine-Tuning-Plattformen", „große Clouds") — no names (OpenPipe, Together, CoreWeave …), no factual accusations.
+- Existing AGENTS.md rules still apply: „Nachweis" is a noun, never a name; each page's `| konforme-ki.de` title suffix is hardcoded; no RDG-violating „§ 203 gilt für Sie"; no third-party vendor name in the hero; no hardcoded dates; Consent gating in `Site.astro` untouched; `apiUrl()` for hostnames; every CTA carries `data-cta`.
+- German only. Tone: concrete, sachlich, for a CTO/Geschäftsführer who doesn't write training code.
+
+### Honest risks
+
+- **Falling frontier prices:** Frontier API token prices keep dropping, so a pure cost-savings pitch decays over time. The pitch therefore rests on **data control, predictability, and genuine ownership** (*Ihre eigene KI* / downloadable weights / no provider term changes) as much as on per-request cost.
+- **ToS on distillation:** Major frontier API providers prohibit using their outputs to train competing models. Pilot training must strictly use the customer's own data, tasks, and approved input/output examples (opt-in), never synthetic distillation from third-party model responses.
+- **GPU hosts must be EU datacenters:** Both Step 1 inference and Step 2 EU training must run on named EU datacenters disclosed in the Subprozessorenliste / AVV — never anonymous consumer GPU marketplaces or US-parented clouds. (The 2026-09-15 open infrastructure blockers below still apply to production Step 1 / Deutschland-Inferenz claims.)
+
+### Validation next step
+
+- Sign and run pilot projects with **3 German firms spending > €2k/month on AI APIs** that have recurring workflows and want compliance plus an owned model without hiring an ML team.
+
 ## review 15.9.26
 
 "The only compliant one" is off by roughly a dozen
@@ -36,10 +94,10 @@ Which means the defensible shape isn't "German LLM provider." It's a §203-bound
 
 The realistic plan is therefore to stop selling tokens and sell the §203 addendum with a working application on top — same GPU, same stack, but the compliance artifact is the product and the model is plumbing. Competing with T-Systems on inference is a fight you lose; being the only provider who'll sign a Schweigepflicht-Verpflichtung is one you win by default.
 
-## Repositionierung 2026-09-15 — the homepage sells §203, not "compliant AI for everyone"
+## Repositionierung 2026-09-15 — the homepage sells §203, not "compliant AI for everyone" *(superseded 2026-12-01 — kept as history)*
 
-**Supersedes selling points 1, 2 and 7 below** (three co-equal products in the hero, the
-quiz as first CTA, „Passende Stufe finden" as the one CTA string). Points 3–6, 8, 9 still hold.
+> **Superseded 2026-12-01** by „Repositionierung 2026-12-01 — erst konform, dann eigenes Modell" above.
+> Kept as historical record (the §203 rationale and the open infrastructure blockers below remain relevant for Step 1 / Deutschland-Inferenz).
 
 Why: the broad pitch ("Der Betriebsrat blockt. Der DSB blockt.") targets exactly the buyer
 that IONOS, STACKIT and T-Systems win — BSI C5, ISO 27001, redundancy, published AI Act
@@ -62,7 +120,7 @@ Rules that follow:
    cannot bind (§ 203 Abs. 4 S. 2 Nr. 2 StGB makes *us* liable if they aren't); Sidecar sends
    data to the customer's own cloud. Every tier line mentioning the addendum says
    „(bei Deutschland-Inferenz)".
-3. **One CTA string: „Kostenlos testen"** → `/kontakt?interesse=de-inferenz-test`. Secondary:
+3. **Historical 2026-09-15 CTA string (superseded 2026-12-01 by „Pilotprojekt anfragen"):** was „Kostenlos testen" → `/kontakt?interesse=de-inferenz-test`. Secondary was:
    „Vereinbarung lesen" → `/unterlagen/203-zusatzvereinbarung`.
 4. **`#grenzen` stays.** Telling C5/DORA/HA/frontier-model buyers to go elsewhere is the
    credibility, not a leak.
@@ -107,10 +165,10 @@ the offer should be very very clear. we will aim to be a simple plug an dplay au
 
 also mention that this way you will prevent vendor lock in, or lets say anthropic suddenly gets banned by your company, then our endpoint will easily switch over to another provider without you having to roll out a new tool
 
-## The selling points, in the order a visitor meets them (2026-08-26)
+## The selling points, in the order a visitor meets them (2026-08-26) *(superseded 2026-12-01 — kept as history)*
 
-This is the canonical list. A homepage change that weakens one of these is a regression,
-not a redesign. Derived from the brief above plus the clarity/CVR audit that followed it.
+> **Superseded 2026-12-01** by „Repositionierung 2026-12-01 — erst konform, dann eigenes Modell" above.
+> This was the historical checklist for the retired 2026-08-26 three-product design, not the current site spec.
 
 1. **Three co-equal products, visible in the first viewport.** `Deutschland-Inferenz`
    (own German hardware, strictest grade) · `Router` (one endpoint, four selectable

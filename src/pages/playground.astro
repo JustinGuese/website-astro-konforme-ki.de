@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import Playground from '../components/Playground.astro';
+import { PILOT_CTA, PILOT_HREF, START_CTA, START_HREF } from '../lib/angebot';
 
 const title = 'Playground | konforme-ki.de';
 const description = 'Testen Sie den Nachweis-Gateway anhand aufgezeichneter Beispielanfragen — und sehen Sie, wie die Prüfspur neben jeder Antwort entsteht.';
@@ -31,13 +32,13 @@ const description = 'Testen Sie den Nachweis-Gateway anhand aufgezeichneter Beis
         </div>
         <div>
           <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Wollen Sie echten Zugang?</p>
-          <p class="mt-1.5 text-ink-soft leading-relaxed">Zugangsschlüssel werden aktuell manuell vergeben.</p>
-          <a href="/#zugang" class="mt-1.5 inline-block text-accent font-semibold hover:underline">Zugangsschlüssel sichern →</a>
+          <p class="mt-1.5 text-ink-soft leading-relaxed">Zugangsschlüssel für Schritt 01 werden aktuell manuell vergeben.</p>
+          <a href={START_HREF} class="mt-1.5 inline-block text-accent font-semibold hover:underline" data-cta="playground-start">{START_CTA} →</a>
         </div>
         <div>
-          <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Wie wird integriert?</p>
-          <p class="mt-1.5 text-ink-soft leading-relaxed">Als OpenAI-kompatibler Endpunkt — ein Wechsel der <code class="font-mono text-xs bg-canvas-deep px-1.5 py-0.5">base_url</code>.</p>
-          <a href="/integrationen" class="mt-1.5 inline-block text-accent font-semibold hover:underline">Integrationen ansehen →</a>
+          <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Danach Ihr eigenes Modell?</p>
+          <p class="mt-1.5 text-ink-soft leading-relaxed">Erst als OpenAI-kompatibler Endpunkt über die <code class="font-mono text-xs bg-canvas-deep px-1.5 py-0.5">base_url</code>, danach im Pilotprogramm trainiert auf Ihren Aufgaben.</p>
+          <a href={PILOT_HREF} class="mt-1.5 inline-block text-accent font-semibold hover:underline" data-cta="playground-pilot">{PILOT_CTA} →</a>
         </div>
       </div>
     </div>
