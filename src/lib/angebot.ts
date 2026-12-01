@@ -55,8 +55,8 @@ export const SCHRITTE: Schritt[] = [
     kurz: 'Ihre bestehenden KI-Aufrufe laufen über unser deutsches Gateway — nur die base_url ändern, vom ersten Tag an mit AVV, Unterlagen und hash-verkettetem Nachweis.',
     punkte: [
       'OpenAI-kompatibler Endpunkt: base_url und Schlüssel tauschen, sonst nichts',
-      'Ohne Opt-in keine Speicherung der Inhalte und kein Training auf Ihren Daten',
-      'AVV, §203-Unterlagen und exportierbarer Nachweis für jede Anfrage',
+      'Bei Deutschland-Inferenz: keine Speicherung der Inhalte, kein Training auf Ihren Daten',
+      'AVV, exportierbarer Nachweis für jede Anfrage, §203-Unterlagen (bei Deutschland-Inferenz)',
     ],
     status: 'verfuegbar',
     preis: 'ab €0',
