@@ -2,190 +2,184 @@
 import Site from '../layouts/Site.astro';
 import Kette from '../components/Kette.astro';
 import RekordKarte from '../components/RekordKarte.astro';
-import Playground from '../components/Playground.astro';
 import LeiterTabelle from '../components/LeiterTabelle.astro';
 import Belege from '../components/Belege.astro';
-import ScarcityBlock from '@justinguese/astro-kit/ScarcityBlock.astro';
-import InfografikForm from '../components/InfografikForm.astro';
-import ZugangForm from '../components/ZugangForm.astro';
-import ConversionTracking from '@justinguese/astro-kit/ConversionTracking.astro';
+import Hero3DCanvas from '../components/Hero3DCanvas.astro';
 import FaqBlock from '@justinguese/astro-kit/FaqBlock.astro';
 import CtaBand from '@justinguese/astro-kit/CtaBand.astro';
 import SectionHeader from '@justinguese/astro-kit/SectionHeader.astro';
 import { buildChain } from '../lib/kette';
-import { KONTINGENT, frei } from '../lib/kontingent';
-import { findProdukt } from '../lib/produkte';
 import { site, apiUrl } from '../config/site';
-import { dossierHref } from '../lib/preise';
-import Hero3DCanvas from '../components/Hero3DCanvas.astro';
+import {
+  MOTTO,
+  MOTTO_KURZ,
+  MARKEN_HINWEIS,
+  PILOT_HREF,
+  PILOT_CTA,
+  START_HREF,
+  START_CTA,
+  SCHRITTE,
+  LIEFERUMFANG,
+} from '../lib/angebot';
 
-/**
- * Positionierung seit 2026-09-15: die Startseite spricht Berufsgeheimnisträger
- * an (§ 203 StGB), nicht mehr jedes Unternehmen mit DSB oder Betriebsrat.
- * Begründung in MARKETING.md („Repositionierung 2026-09-15"): gegen IONOS,
- * STACKIT & Co. mit C5-Testat ist ein Ein-GPU-Anbieter im breiten Markt
- * chancenlos; bei der §203-Verschwiegenheitsvereinbarung für Deutschland-
- * Inferenz nicht. Router und Sidecar bleiben vollwertige Produkte, stehen
- * aber hinter dem Zugang in #weitere-wege statt gleichrangig im Hero.
- *
- * Harte Regel für jede Zeile hier: keine Alleinstellungsbehauptung. Große
- * Anbieter bieten inzwischen eigene §203-Vereinbarungen an — die Seite sagt
- * das selbst und argumentiert mit dem, was bei uns anders ist.
- */
+const title = 'Aus Ihrer ChatGPT-Rechnung wird Ihre eigene KI | konforme-ki.de';
+const description =
+  'Aus Ihrer ChatGPT-Rechnung wird Ihre eigene KI: erst konform über unser deutsches Gateway, dann Ihr eigenes offenes Modell aus EU-Training – ohne Lock-in.';
+
+const [mottoPrefix, mottoSuffix] = MOTTO.split('Ihre eigene KI');
+
 const abschnitte = [
-  { id: 'hero', label: 'Schweigepflicht' },
+  { id: 'hero', label: 'Das Ziel' },
   { id: 'problem', label: 'Das Problem' },
-  { id: 'unterschrift', label: 'Wer unterschreibt' },
+  { id: 'weg', label: 'Drei Schritte' },
   { id: 'nachweis', label: 'Der Nachweis' },
-  { id: 'playground', label: 'Playground' },
+  { id: 'beweis', label: 'Evals' },
+  { id: 'eigentum', label: 'Eigentum' },
   { id: 'unterlagen', label: 'Unterlagen' },
   { id: 'grenzen', label: 'Wann nicht' },
-  { id: 'checkliste', label: 'Checkliste' },
-  { id: 'leiter', label: 'Einstieg wählen' },
-  { id: 'zugang', label: 'Zugang' },
-  { id: 'weitere-wege', label: 'Ohne § 203' },
+  { id: 'einstieg', label: 'Einstieg' },
   { id: 'faq', label: 'FAQ' },
   { id: 'abschluss', label: 'Abschluss' },
 ];
 const gliedes = buildChain('index', abschnitte);
 
-const testHref = '/deutschland-inferenz#zugang';
 const vereinbarungHref = '/unterlagen/203-zusatzvereinbarung';
 
-/** Was ein AVV allein nicht leistet. Allgemeine Rechtslage, nie „gilt für Sie" (RDG). */
+const marqueeItems = [
+  'EU-Training',
+  'Gewichte zum Download',
+  'Prüfspur ab Tag 1',
+  'Keine US-Muttergesellschaft',
+  'Auswertung auf Ihren Testfällen',
+  'Kein Cloud-Lock-in',
+];
+
 const problem = [
   {
-    norm: '§ 203 Abs. 4 StGB',
-    titel: 'Die Verpflichtung ist Ihre Pflicht',
-    text: 'Wer Berufsgeheimnisse an einen Dienstleister weitergibt, muss dafür sorgen, dass dieser zur Geheimhaltung verpflichtet wurde. Ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO allein leistet das nicht.',
+    norm: 'Rechtsraum',
+    titel: 'Daten verlassen die EU',
+    text: 'Anfragen an große US-Plattformen unterliegen fremder Jurisdiktion — auch wenn ein Rechenzentrum in Europa steht. Ohne klare Kette bleibt die Verantwortung bei Ihnen.',
   },
   {
-    norm: '§ 43e BRAO · § 62a StBerG',
-    titel: 'Textform und Belehrung',
-    text: 'Das Berufsrecht verlangt einen Vertrag in Textform, der den Dienstleister zur Verschwiegenheit verpflichtet, über die strafrechtlichen Folgen belehrt und regelt, wen er seinerseits einbinden darf.',
+    norm: 'Laufende Kosten',
+    titel: 'Rechnung wächst mit jeder Anfrage',
+    text: 'Für jede wiederkehrende Aufgabe zahlen Sie denselben Mietpreis immer wieder. Am Ende des Monats bleibt eine Rechnung, aber kein eigenes Modell.',
   },
   {
-    norm: '§ 203 Abs. 4 S. 2 Nr. 2 StGB',
-    titel: 'Jede weitere Stelle zählt',
-    text: 'Bindet Ihr Dienstleister weitere Stellen ein — Modellanbieter, Rechenzentren, Weiterleitungen —, muss auch jede davon verpflichtet sein. Je länger die Kette, desto schwerer lässt sie sich belegen.',
+    norm: 'Kontrolle',
+    titel: 'Modell gehört dem Anbieter',
+    text: 'Gewichte, Verhalten und Nutzungsbedingungen liegen beim Plattformbetreiber. Wird ein Modell verändert oder abgeschaltet, müssen Ihre Abläufe folgen.',
   },
   {
-    norm: 'Schatten-KI',
-    titel: 'Ein Verbot ersetzt die Nutzung nicht',
-    text: 'Wo es keine freigegebene Lösung gibt, landen Akteninhalte in privaten Konten öffentlicher Chatbots. Das Risiko bleibt — es wird nur unsichtbar. Eine freigegebene Lösung ist deshalb oft die sicherere Antwort auf ein Verbot.',
+    norm: 'Prüfspur',
+    titel: 'Kein Nachweis gegenüber DSB/Kammer',
+    text: 'Ohne manipulationssicheres Protokoll pro Anfrage fehlt der Beleg gegenüber Datenschutzbeauftragten, Mandanten oder Aufsicht — und unkontrollierte Nutzung wächst im Stillen.',
   },
 ];
 
-const unterschied = [
+const baseUrlDiff = `- base_url="https://api.openai.com/v1"
++ base_url="${apiUrl('/v1')}"`;
+
+const beweisSchritte = [
   {
-    titel: 'Keine US-Muttergesellschaft',
-    text: 'Auch große US-Anbieter bieten inzwischen Zusatzvereinbarungen für Berufsgeheimnisträger an. Sie bleiben aber Unternehmen, von denen US-Behörden nach dem CLOUD Act Daten verlangen können — auch wenn das Rechenzentrum in Frankfurt oder einer EU-Region steht. DataFortress.cloud GmbH ist eine deutsche GmbH ohne ausländische Muttergesellschaft.',
+    nummer: '01',
+    titel: 'Ihre Aufgaben, Ihre Testfälle',
+    text: 'Sie definieren die wiederkehrende Aufgabe und bringen reale Testfälle aus Ihrem Alltag ein. Trainiert wird nur auf eigenen Daten und Beispielen, die Sie per Opt-in freigegeben haben.',
   },
   {
-    titel: 'Wer unterschreibt, betreibt die Server',
-    text: 'Die Vereinbarung zeichnet die Geschäftsführung, die die Server selbst betreibt — mit persönlicher Verpflichtungserklärung jeder Person, die Zugriff hat, namentlich in der Anlage genannt.',
+    nummer: '02',
+    titel: 'Sie setzen die Messlatte',
+    text: 'Vor jedem Wechsel entsteht ein nachvollziehbarer Eval-Bericht auf genau diesen Testfällen — nach Ihren Kriterien für Fachsprache, Struktur und Verlässlichkeit.',
   },
   {
-    titel: 'Kein fremder Modellanbieter',
-    text: 'Das Modell läuft auf unseren Servern, nicht bei einem Drittanbieter hinter einer Schnittstelle. Jede weitere beteiligte Stelle steht namentlich in der Subprozessorenliste — vor dem Vertrag einsehbar.',
+    nummer: '03',
+    titel: 'Kein Risiko beim Test',
+    text: 'Hält das kleine Modell bei Ihren Testfällen nicht mit, findet kein Wechsel statt: Sie bleiben beim großen Modell über unser Gateway und behalten Ihre Prüfspur.',
   },
 ];
 
-/** Ehrliche Ausschlusskriterien — lieber hier als im Audit. */
+const eigentumPunkte = [
+  {
+    eyebrow: 'Betrieb in Deutschland',
+    titel: 'Auf unserer Hardware in Nürnberg',
+    text: 'Wenn Sie keinen eigenen GPU-Server betreiben möchten, läuft Ihr trainiertes Modell weiter auf unserer Infrastruktur in Deutschland — betrieben von einer deutschen GmbH ohne US-Muttergesellschaft.',
+  },
+  {
+    eyebrow: 'Gewichte zum Download',
+    titel: 'Offene Basismodell-Lizenz als safetensors',
+    text: 'Sie erhalten die trainierten Modellgewichte auf Wunsch direkt als safetensors auf Basis eines offenen Modells, z. B. unter Apache-2.0-Lizenz. Ihre Rechnung pro Anfrage sinkt, weil ein kleines Modell weniger kostet.',
+  },
+  {
+    eyebrow: 'Eigener Server & Offline-Box',
+    titel: 'Vollständig in Ihrer Infrastruktur',
+    text: 'Betreiben Sie das Modell auf Ihrem eigenen Server oder — als Offline-Box auf Anfrage — physisch getrennt in Ihrem Haus. Das Training läuft in der EU, ohne Cloud-Bindung.',
+  },
+];
+
 const grenzen = [
+  {
+    fall: 'Sie brauchen Frontier-Fähigkeiten für komplexe Agenten oder freies Coding',
+    antwort: 'Kleine, aufgabenspezifische Modelle sind stark bei wiederkehrenden Abläufen wie Klassifizieren, Extrahieren, Zusammenfassen oder strukturierten Entwürfen — nicht als Alleskönner für offene Programmier-Agenten.',
+  },
+  {
+    fall: 'Sie haben keine wiederkehrende Aufgabe mit Volumen',
+    antwort: 'Ein eigenes Modell lohnt sich erst, wenn eine konkrete Aufgabe regelmäßig anfällt und Sie dafür eigene Testfälle haben. Für gelegentliche Einzelabfragen reicht Schritt 01.',
+  },
+  {
+    fall: 'Sie erwarten Self-Service beim Training ab Tag eins',
+    antwort: 'Schritt 02 und 03 befinden sich im Pilotprogramm: wir nehmen aktuell wenige Pilotprojekte an und begleiten jedes persönlich, statt ein Self-Service-Portal anzubieten.',
+  },
   {
     fall: 'Sie brauchen ein BSI-C5-Testat des Anbieters',
     antwort: 'Das haben wir nicht. Große deutsche Cloud-Anbieter haben es — wenn Ihre Beschaffung darauf besteht, sind Sie dort besser aufgehoben.',
   },
-  {
-    fall: 'Sie sind Bank, Versicherer oder Finanzdienstleister',
-    antwort: 'Die DORA-Anforderungen an IKT-Drittdienstleister — Prüfrechte, Ausstiegsplan, Redundanz — können wir heute nicht belastbar erfüllen.',
-  },
-  {
-    fall: 'Sie brauchen garantierte Verfügbarkeit',
-    antwort: 'Aktuell eine Region, eine GPU. Fällt sie aus, schlägt die Anfrage fehl, statt umgeleitet zu werden — gewollt, aber kein Hochverfügbarkeits-Versprechen.',
-  },
-  {
-    fall: 'Sie brauchen das stärkste Modell am Markt',
-    antwort: 'Qwen3.8-27B reicht für Zusammenfassen, Extrahieren und Entwürfe von Fachtexten. Bei komplexen Agenten- oder Coding-Aufgaben liegt es hinter großen proprietären Modellen.',
-  },
 ];
-
-const router = findProdukt('router');
-const sidecar = findProdukt('sidecar');
-
-const wechsel = `- base_url="https://api.openai.com/v1"
-+ base_url="${apiUrl('/v1')}"`;
 
 const faq = [
   {
-    frage: 'Wofür gilt die §203-Zusatzvereinbarung?',
-    antwort: 'Ausschließlich für Deutschland-Inferenz — Anfragen, die auf unseren eigenen Servern verarbeitet werden. Bei Router und Sidecar sind Modellanbieter bzw. Ihre eigene Cloud beteiligt, die wir nicht zur Verschwiegenheit verpflichten können. Dort bieten wir sie deshalb nicht an.',
+    frage: 'Welches Modell steht hinter dem Angebot?',
+    antwort: 'In Schritt 01 nutzen Sie über unser deutsches Gateway bestehende Sprachmodelle — auf unserer eigenen Hardware in Nürnberg steht Qwen3.8-27B (FP8) bereit. In Schritt 02 trainieren wir für Ihre konkrete Aufgabe ein kleines, offenes Basismodell, zum Beispiel unter Apache-2.0-Lizenz.',
   },
   {
-    frage: 'Bieten große Anbieter so eine Vereinbarung nicht auch an?',
-    antwort: 'Teilweise ja. Vergleichen Sie drei Dinge: wer unterschreibt, welchem Recht der Anbieter und seine Muttergesellschaft unterliegen, und wie viele weitere Stellen an der Verarbeitung beteiligt sind. Brauchen Sie ein Zertifikat wie BSI C5, ist ein großer Anbieter die bessere Wahl.',
+    frage: 'Mit wessen Daten wird mein Modell trainiert?',
+    antwort: 'Ausschließlich mit Ihren eigenen Daten, Ihren Aufgaben und Ihren freigegebenen Beispielen. Wir trainieren nicht auf Ausgaben fremder Anbieter, deren Nutzungsbedingungen das untersagen.',
   },
   {
-    frage: 'Was steht in der Vereinbarung?',
-    antwort: 'Verpflichtung zur Verschwiegenheit in Textform, Belehrung über die strafrechtlichen Folgen, Kenntnisnahme nur soweit erforderlich, Regeln für weitere mitwirkende Personen, keine Verarbeitung im Ausland und die namentliche Liste der Personen mit Zugriff. Das Muster liegt ohne Anmeldung unter „Unterlagen".',
+    frage: 'Werden unsere Anfragen automatisch gespeichert oder zum Training genutzt?',
+    antwort: 'Nein. Ohne ausdrückliches Opt-in speichert die Deutschland-Inferenz weder Prompts noch Antworten (0 Tage Retention, kein Training) — protokolliert werden nur Metadaten wie Zeitstempel, Token-Anzahl und Anfrage-ID. Trainingsdaten erfassen wir erst, wenn Sie das für das Pilotprojekt aktiv freigeben.',
   },
   {
-    frage: 'Werden unsere Anfragen gespeichert oder zum Training genutzt?',
-    antwort: 'Bei Deutschland-Inferenz nein: gespeichert werden Token-Anzahl, Zeitstempel und Anfrage-ID — nicht Prompt oder Antwort. Kein Training auf Ihren Daten.',
+    frage: 'Was passiert, wenn das trainierte Modell in den Tests nicht mithält?',
+    antwort: 'Dann wechseln Sie nicht. Vor jedem Einsatz prüfen wir das Modell auf Ihren eigenen Testfällen gegen die von Ihnen gesetzte Messlatte. Verfehlt es das Ziel, bleiben Sie beim großen Modell über unser Gateway — und behalten Ihre Compliance-Prüfspur.',
   },
   {
-    frage: 'Welches Modell steht zur Verfügung?',
-    antwort: 'Deutschland-Inferenz liefert Qwen3.8-27B (FP8) unter Apache-2.0-Lizenz, 131.072 Token Kontext. Router und Sidecar bieten je nach Schutzstufe eine größere Auswahl — ohne §203-Zusatzvereinbarung.',
+    frage: 'Kann ich die Modellgewichte wirklich herunterladen?',
+    antwort: 'Ja. In Schritt 03 erhalten Sie auf Wunsch die Modellgewichte als safetensors zum Download — für Ihren eigenen Server oder auf Anfrage als Offline-Box. Alternativ betreiben wir das Modell weiter auf unserer deutschen Hardware.',
   },
   {
-    frage: 'Ist der Token-Einstieg wirklich kostenlos?',
-    antwort: 'Ja, bis 5 Mio. Token pro Monat ohne Zahlungsmittel. Beim Erreichen des Kontingents wird gedrosselt, nicht automatisch abgerechnet.',
+    frage: 'Unter welcher Lizenz steht mein eigenes Modell?',
+    antwort: 'Wir bauen auf offenen Basismodellen auf, etwa unter Apache-2.0-Lizenz. Damit entsteht kein Vendor-Lock-in und keine Abhängigkeit von geänderten Nutzungsbedingungen großer Clouds.',
   },
   {
-    frage: 'Warum sind die Zugangsschlüssel begrenzt?',
-    antwort: 'Weil wir jeden Start persönlich begleiten und die §203-Zusatzvereinbarung individuell gegenzeichnen. Das skaliert nicht beliebig, deshalb vergeben wir pro Monat ein festes Kontingent.',
+    frage: 'Wo laufen Training und Betrieb?',
+    antwort: 'Das Training findet in der EU statt; der gehostete Betrieb läuft bei der DataFortress.cloud GmbH in Deutschland ohne US-Muttergesellschaft. Wenn Sie die Gewichte herunterladen, betreiben Sie das Modell direkt in Ihrer eigenen Umgebung.',
   },
   {
-    frage: 'Was kostet ein Machbarkeits-Check?',
-    antwort: 'Zwischen €1.900 und €9.000 einmalig, abhängig von Umfang und Anzahl der zu integrierenden Kanäle. Details unter „Einstieg wählen".',
+    frage: 'Brauchen wir dafür ein eigenes ML-Team?',
+    antwort: 'Nein. Das Konzept ist für Unternehmen, Kanzleien und regulierte Häuser ohne eigene Machine-Learning-Ingenieure gebaut. Sie liefern Aufgabenbeschreibung, freigegebene Beispiele und Testfälle — wir übernehmen Training, Auswertung und Bereitstellung.',
+  },
+  {
+    frage: 'Was kostet Schritt 01 — und was kostet das Pilotprojekt?',
+    antwort: 'Schritt 01 beginnt mit der kostenlosen Freigabe-Checkliste (€0), dem optionalen §203-Freigabedossier (€39 einmalig, auf das Abo anrechenbar) und dem Compliance-Tarif (€290/Monat) für laufende signierte Prüfspuren. Schritt 02 und 03 befinden sich im Pilotprogramm und werden auf Anfrage kalkuliert.',
   },
   {
     frage: 'Ist konforme-ki.de Rechtsberatung?',
-    antwort: 'Nein. Weder das Angebot noch die Vereinbarungsmuster ersetzen die Prüfung durch Ihre Kammer oder Rechtsberatung im Einzelfall.',
-  },
-  {
-    frage: 'Ist der Dienst ein Medizinprodukt?',
-    antwort: 'Nein — er verarbeitet, aber bewertet nicht, und ist damit kein Medizinprodukt im Sinne der MDR.',
-  },
-  {
-    frage: 'Übernehmen Sie meine Haftung?',
-    antwort: 'Nein. Ihre Berufspflichten bleiben bei Ihnen. Wir liefern die Verpflichtung, die Infrastruktur und den Nachweis dazu.',
-  },
-  {
-    frage: 'Warum nicht Microsoft Copilot oder Azure OpenAI?',
-    antwort: 'Das kann passen. Vergleichen Sie auf der Rechtsseite: wer unterschreibt, welchem Recht die Muttergesellschaft unterliegt und wie viele weitere Stellen beteiligt sind. Wir behaupten keine Überlegenheit bei Modellleistung oder Funktionsumfang.',
-  },
-  {
-    frage: 'Warum €290 im Monat, wenn Token wenig kosten?',
-    antwort: 'Sie zahlen nicht für Token, sondern für die laufende Prüfspur: signierte Audit-Exporte, den automatischen Art. 30 VVT-Eintrag, Benachrichtigung bei Subprozessor-Änderungen und den gegengezeichneten AVV.',
-  },
-  {
-    frage: 'Warum nicht lokal mit Ollama?',
-    antwort: 'Lokal bleiben die Daten in Ihrer Praxis — das ist eine echte Stärke. Dafür tragen Sie Hardware und Betrieb selbst, und es gibt weder eine unterzeichnete Verpflichtung noch einen überprüfbaren Nachweis pro Anfrage.',
-  },
-  {
-    frage: 'Beeinträchtigt die KI-Nutzung meine Berufshaftpflicht?',
-    antwort: 'Das kann nur Ihr Versicherer beantworten. Fragen Sie ihn, bevor Sie starten; die Unterlagen im Freigabedossier helfen, die Frage konkret zu stellen.',
-  },
-  {
-    frage: 'Ersetzt der AVV meine Mandantenvereinbarung?',
-    antwort: 'Nein — AVV und Zusatzvereinbarung ergänzen, ersetzen aber nicht Ihre eigene Vereinbarung mit Mandanten oder Patienten zur KI-Nutzung.',
+    antwort: 'Nein. Weder das Angebot noch unsere Muster und Unterlagen ersetzen eine Prüfung durch Ihre Rechtsberatung, Ihren Datenschutzbeauftragten oder Ihre Kammer im Einzelfall.',
   },
 ];
 ---
 
-<Site>
+<Site title={title} description={description}>
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify([
     {
       '@context': 'https://schema.org',
@@ -199,132 +193,83 @@ const faq = [
 
   <Kette gliedes={gliedes} slot="kette" />
 
-  <!--
-    1. Hero — Zielgruppe, Versprechen und Beleg im ersten Viewport. Rechts steht
-    kein Code mehr (der spricht Entwickler an, nicht die Kanzlei), sondern die
-    Antwort auf die Frage, die eine Kammer stellt: wer kann mitlesen?
-  -->
+  <!-- 1. Hero — das eine Motto dominiert den ersten Viewport. -->
   <section id="hero" class="py-16 sm:py-24 border-b border-line hero-ledger-bg relative overflow-hidden">
     <Hero3DCanvas />
     <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-accent/5 via-transparent to-transparent"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
         <div>
-          <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-accent-pale border border-accent/20 mb-6 shadow-xs">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-bright opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-accent crypto-pulse-dot"></span>
-            </span>
-            <span class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Deutscher Audit-Trail aktiv · Nürnberg HW-01</span>
-          </div>
-
           <h1 class="display display-xl text-ink tracking-tight">
-            KI mit <span class="text-accent underline decoration-accent/30 underline-offset-8">unterschriebener Schweigepflicht</span> nach § 203 StGB.
+            {mottoPrefix}<span class="text-accent underline decoration-accent/30 underline-offset-8">Ihre eigene KI</span>{mottoSuffix}
           </h1>
-          <p class="mt-6 text-base sm:text-lg text-ink-soft leading-relaxed max-w-2xl font-sans">
-            Für Mandanten- und Patientendaten: ein Sprachmodell auf Servern in Deutschland, betrieben von einer deutschen GmbH ohne US-Muttergesellschaft. Wer die Verschwiegenheitsvereinbarung unterschreibt, betreibt die Server selbst — und zu jeder Anfrage entsteht ein manipulationssicherer Krypto-Nachweis für Kammer und Datenschutzbeauftragte.
+          <p class="mt-4 font-mono text-xs sm:text-sm uppercase tracking-[0.14em] text-accent">
+            {MOTTO_KURZ}
           </p>
-
-          <p class="mt-4 text-sm text-ink-faint max-w-2xl">
-            Typische Einsätze: Akten zusammenfassen, Schriftsätze und Schreiben entwerfen, Arztbriefe vorbereiten, Daten aus Dokumenten extrahieren.
+          <p class="mt-6 text-base sm:text-lg text-ink-soft leading-relaxed max-w-2xl font-sans">
+            Ihre KI-Anfragen laufen zuerst konform über unser deutsches Gateway. Aus Ihren Aufgaben trainieren wir in der EU ein eigenes Modell, prüfen es auf Ihren Testfällen — dann betreiben wir es für Sie oder Sie laden es herunter.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-4">
-            <a href={testHref} class="knopf knopf-accent shadow-md hover:scale-[1.02] transition-transform" data-cta="hero-test">
-              Kostenlos testen
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+            <a href={PILOT_HREF} class="knopf knopf-accent shadow-md hover:scale-[1.02] transition-transform" data-cta="hero-pilot">
+              {PILOT_CTA}
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
             </a>
-            <a href={vereinbarungHref} class="knopf knopf-linie hover:bg-surface/80" data-cta="hero-vereinbarung">Vereinbarung lesen</a>
+            <a href={START_HREF} class="knopf knopf-linie hover:bg-surface/80" data-cta="hero-start">{START_CTA}</a>
           </div>
-          <p class="mt-3 text-sm text-ink-soft">
-            Für Ihren Datenschutzbeauftragten:
-            <a href={dossierHref} class="font-semibold text-accent hover:underline" data-cta="dossier">§203-Freigabedossier · €39</a>
+
+          <p class="mt-8 text-xs text-ink-faint max-w-xl">
+            {MARKEN_HINWEIS}
           </p>
-
-          <div class="mt-6 flex items-center gap-6 text-xs font-mono text-ink-faint border-t border-line/60 pt-4">
-            <span class="flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-              5 Mio. Token frei / Monat
-            </span>
-            <span class="flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-              Ohne Zahlungsmittel
-            </span>
-            <span class="flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-              Sofort startklar
-            </span>
-          </div>
-
-          <ScarcityBlock
-            class="mt-6 kontingent-akzent"
-            total={KONTINGENT.plaetze}
-            taken={KONTINGENT.vergeben}
-            layout="badge"
-            badgeText="Noch {left} von {total} Zugangsschlüsseln diesen Monat frei"
-          />
         </div>
 
         <div class="relative">
           <div class="absolute -inset-1.5 bg-gradient-to-r from-accent/20 to-ink/10 rounded-2xl blur-sm opacity-75"></div>
           <div class="relative bg-surface rounded-xl shadow-2xl p-1 border border-line">
             <RekordKarte
-              kopf="mitwirkende Personen · Deutschland-Inferenz"
-              felder={[
-                { schluessel: 'vertragspartner', wert: 'DataFortress.cloud GmbH, Deutschland' },
-                { schluessel: 'muttergesellschaft', wert: 'keine', ton: 'ok' },
-                { schluessel: 'verpflichtung', wert: '§ 203 StGB · Textform · mit Belehrung', ton: 'ok' },
-                { schluessel: 'unterzeichnet_von', wert: 'Geschäftsführung, die die Server betreibt' },
-                { schluessel: 'modellanbieter', wert: 'keiner — Modell auf eigenen Servern', ton: 'ok' },
-                { schluessel: 'weitere_stellen', wert: 'namentlich in der Subprozessorenliste' },
-                { schluessel: 'prompt_speicherung', wert: '0 Tage · kein Training' },
-              ]}
-              fuss="Muster der Vereinbarung und Subprozessorenliste liegen offen unter „Unterlagen“."
+              kopf="lieferumfang · Pilotprojekt"
+              felder={LIEFERUMFANG.map((eintrag, i) => ({
+                schluessel: eintrag.schluessel,
+                wert: eintrag.wert,
+                ton: i === 0 || i === 2 ? 'ok' : undefined,
+              }))}
+              fuss="Lieferumfang des Pilotprojekts — Schritt 02 und 03 befinden sich im Pilotprogramm."
             />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Velocity Marquee / Trust Ticker -->
     <div class="mt-16 border-t border-b border-line bg-surface/50 py-3 overflow-hidden select-none">
       <div class="flex whitespace-nowrap animate-marquee">
         <div class="flex items-center gap-12 px-6 font-mono text-xs text-ink-soft uppercase tracking-widest">
-          <span>§ 203 StGB Textform</span>
-          <span class="text-accent">◆</span>
-          <span>Nürnberg Hardware (De-Only)</span>
-          <span class="text-accent">◆</span>
-          <span>Keine US-Muttergesellschaft</span>
-          <span class="text-accent">◆</span>
-          <span>SHA-256 Hash-Chaining</span>
-          <span class="text-accent">◆</span>
-          <span>0 Tage Prompt-Speicherung</span>
-          <span class="text-accent">◆</span>
-          <span>Subprozessoren namentlich genannt</span>
-          <span class="text-accent">◆</span>
+          {marqueeItems.map((item) => (
+            <span class="inline-flex items-center gap-12">
+              <span>{item}</span>
+              <span class="text-accent">◆</span>
+            </span>
+          ))}
         </div>
         <div class="flex items-center gap-12 px-6 font-mono text-xs text-ink-soft uppercase tracking-widest" aria-hidden="true">
-          <span>§ 203 StGB Textform</span>
-          <span class="text-accent">◆</span>
-          <span>Nürnberg Hardware (De-Only)</span>
-          <span class="text-accent">◆</span>
-          <span>Keine US-Muttergesellschaft</span>
-          <span class="text-accent">◆</span>
-          <span>SHA-256 Hash-Chaining</span>
-          <span class="text-accent">◆</span>
-          <span>0 Tage Prompt-Speicherung</span>
-          <span class="text-accent">◆</span>
-          <span>Subprozessoren namentlich genannt</span>
-          <span class="text-accent">◆</span>
+          {marqueeItems.map((item) => (
+            <span class="inline-flex items-center gap-12">
+              <span>{item}</span>
+              <span class="text-accent">◆</span>
+            </span>
+          ))}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. Problem — was ein AVV nicht leistet. Allgemeine Rechtslage, keine Einzelfallbewertung. -->
+  <!-- 2. Das Problem -->
   <section id="problem" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <SectionHeader eyebrow="Das Problem" title="Für Berufsgeheimnisse reicht ein AVV nicht." size="lg" />
+      <SectionHeader
+        eyebrow="Das Problem"
+        title="KI mieten heißt: zahlen, hoffen, abhängig bleiben."
+        size="lg"
+      />
       <div class="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line">
         {problem.map((p) => (
           <div class="bg-surface p-6">
@@ -335,44 +280,74 @@ const faq = [
         ))}
       </div>
       <p class="mt-5 text-xs text-ink-faint max-w-2xl">
-        Allgemeine Information, keine Rechtsberatung. Ob und wie diese Vorschriften auf Sie anwendbar sind, klären Sie mit Ihrer Kammer oder Rechtsberatung.
+        Allgemeine Information, keine Rechtsberatung. Ob und wie bestimmte Vorschriften auf Sie anwendbar sind, klären Sie mit Ihrer Kammer oder Rechtsberatung.
       </p>
     </div>
   </section>
 
-  <!-- 3. Wer unterschreibt — der Unterschied, ohne Alleinstellung zu behaupten. -->
-  <section id="unterschrift" class="py-16 sm:py-20 border-b border-line">
+  <!-- 3. Der Weg in drei Schritten -->
+  <section id="weg" class="py-16 sm:py-24 border-b border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader
-        eyebrow="Wer unterschreibt"
-        title="Eine Vereinbarung ist so viel wert wie das, was hinter der Unterschrift steht."
-        lead="Verschwiegenheitsvereinbarungen bieten inzwischen mehrere Anbieter an. Vergleichen Sie, wer unterschreibt, welchem Recht er unterliegt und wie viele Stellen mitlesen könnten."
+        eyebrow="Drei Schritte"
+        title="Erst konform werden. Dann Ihr eigenes Modell besitzen."
+        lead="Kein Umbau auf einen Schlag und kein eigenes ML-Team. Jeder Schritt steht für sich — und baut auf dem vorherigen auf."
         size="lg"
       />
       <div class="mt-10 grid md:grid-cols-3 gap-px bg-line border border-line">
-        {unterschied.map((u) => (
-          <div class="bg-surface p-6">
-            <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">{u.titel}</p>
-            <p class="mt-2 text-sm text-ink-soft leading-relaxed">{u.text}</p>
+        {SCHRITTE.map((schritt) => (
+          <div class="bg-surface p-6 sm:p-7 flex flex-col">
+            <div class="flex items-center justify-between gap-3">
+              <p class="marginalie">Schritt {schritt.nummer}</p>
+              <span class:list={['marke', schritt.status === 'verfuegbar' ? 'marke-accent' : 'marke-premium']}>
+                {schritt.status === 'verfuegbar' ? 'Verfügbar' : 'Pilot'}
+              </span>
+            </div>
+
+            <h3 class="mt-4 font-display font-bold text-xl text-ink" style="font-variation-settings: 'wdth' 90;">
+              {schritt.titel}
+            </h3>
+            <p class="mt-2 font-mono text-sm font-semibold text-accent">{schritt.preis}</p>
+            <p class="mt-3 text-sm text-ink-soft leading-relaxed">{schritt.kurz}</p>
+
+            <ul class="mt-5 space-y-2.5 flex-1">
+              {schritt.punkte.map((punkt) => (
+                <li class="flex items-start gap-2.5 text-sm text-ink-soft">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-accent"></span>
+                  {punkt}
+                </li>
+              ))}
+            </ul>
+
+            {schritt.id === 'konform' && (
+              <div class="mt-5 border border-line bg-ink-deep p-3.5 rounded-lg">
+                <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">Eine Zeile ändern</p>
+                <pre class="mt-2 text-xs font-mono text-[#dbe2ef] overflow-x-auto leading-relaxed"><code>{baseUrlDiff}</code></pre>
+              </div>
+            )}
+
+            <a
+              href={schritt.status === 'verfuegbar' ? START_HREF : PILOT_HREF}
+              class:list={['knopf mt-6 w-full', schritt.status === 'verfuegbar' ? 'knopf-linie' : 'knopf-accent']}
+              data-cta={`weg-${schritt.id}`}
+            >
+              {schritt.status === 'verfuegbar' ? START_CTA : PILOT_CTA}
+            </a>
           </div>
         ))}
-      </div>
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a href={vereinbarungHref} class="knopf knopf-linie" data-cta="unterschrift-vereinbarung">Vereinbarung lesen</a>
-        <a href="/unterlagen/subprozessoren" class="text-sm font-semibold text-accent hover:underline">Subprozessorenliste ansehen →</a>
       </div>
     </div>
   </section>
 
-  <!-- 4. Der Nachweis — die Vereinbarung sagt, was gelten soll; das Protokoll, was passiert ist. -->
+  <!-- 4. Der Nachweis — Schritt 01 in der Praxis. -->
   <section id="nachweis" class="py-16 sm:py-24 border-b border-line bg-canvas-deep">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div>
-          <p class="marginalie mb-3">Der Nachweis</p>
+          <p class="marginalie mb-3">Schritt 01 · Der Nachweis</p>
           <h2 class="display display-l text-ink">Die Vereinbarung sagt, was gelten soll. <span class="text-accent">Diese Zeile zeigt, was passiert ist.</span></h2>
           <p class="mt-5 text-ink-soft leading-relaxed max-w-lg">
-            Zu jeder Anfrage entsteht ein Eintrag: welches Modell geantwortet hat, wo es lief, dass nichts gespeichert wurde — verkettet mit dem vorherigen Eintrag, damit sich nachträglich nichts unbemerkt ändern lässt. Exportierbar für Kammer, Mandant oder Datenschutzbeauftragten.
+            Zu jeder Anfrage entsteht ein Eintrag: welches Modell geantwortet hat, wo es lief, dass nichts gespeichert wurde — verkettet mit dem vorherigen Eintrag, damit sich nachträglich nichts unbemerkt ändern lässt. Wer die Vereinbarung unterschreibt, betreibt die Server selbst — auf eigener Hardware in Deutschland, ohne fremden Modellanbieter und ohne US-Muttergesellschaft.
           </p>
           <dl class="mt-8 space-y-4 text-sm">
             <div class="flex gap-3">
@@ -385,7 +360,7 @@ const faq = [
             </div>
             <div class="flex gap-3">
               <dt class="font-mono text-ink-faint w-32 shrink-0">retention</dt>
-              <dd class="text-ink-soft">dass Prompt und Antwort nicht gespeichert wurden</dd>
+              <dd class="text-ink-soft">dass Prompt und Antwort ohne Opt-in nicht gespeichert wurden</dd>
             </div>
             <div class="flex gap-3">
               <dt class="font-mono text-ink-faint w-32 shrink-0">hash</dt>
@@ -411,19 +386,70 @@ const faq = [
     </div>
   </section>
 
-  <!-- 5. Playground -->
-  <section id="playground" class="py-16 sm:py-20 border-b border-line">
+  <!-- 5. Beweis — Evals auf Ihren eigenen Testfällen. -->
+  <section id="beweis" class="py-16 sm:py-20 border-b border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-end justify-between gap-4 flex-wrap mb-8">
-        <SectionHeader eyebrow="Playground" title="Sehen Sie, was zu einem Mandantenschreiben protokolliert wird." size="lg" />
-        <a href="/playground" class="text-sm font-semibold text-accent hover:underline">Playground in voller Größe →</a>
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeader
+          eyebrow="Schritt 02 · Evals sind das Produkt"
+          title="Erst messen, dann wechseln."
+          lead="Wir versprechen Ihnen keine abstrakten Benchmark-Werte. Ihr trainiertes Modell wird vor dem Umstieg auf Ihren eigenen Testfällen ausgewertet — Sie legen fest, ab wann es gut genug ist."
+          size="lg"
+        />
+        <span class="marke marke-premium">Pilotprogramm</span>
       </div>
-      <Playground compact />
+
+      <div class="mt-10 grid md:grid-cols-3 gap-px bg-line border border-line">
+        {beweisSchritte.map((schritt) => (
+          <div class="bg-surface p-6">
+            <p class="font-mono text-xs text-accent font-semibold">Prüfpunkt {schritt.nummer}</p>
+            <p class="mt-2 font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">{schritt.titel}</p>
+            <p class="mt-2 text-sm text-ink-soft leading-relaxed">{schritt.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a href={PILOT_HREF} class="knopf knopf-accent" data-cta="beweis-pilot">{PILOT_CTA}</a>
+        <span class="text-xs font-mono text-ink-faint">Trainingsdaten nur nach ausdrücklicher Opt-in-Freigabe.</span>
+      </div>
     </div>
   </section>
 
-  <!-- 6. Unterlagen + Belege -->
-  <section id="unterlagen" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+  <!-- 6. Eigentum — Gewichte behalten, kein Cloud-Lock-in. -->
+  <section id="eigentum" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeader
+          eyebrow="Schritt 03 · Behalten"
+          title="Kein Cloud-Lock-in. Keine dauerhafte Abhängigkeit."
+          lead="Nach dem Training gehört das Ergebnis Ihnen: offene Basismodell-Lizenz, EU-Training, Download der Gewichte oder Weiterbetrieb auf unserer deutschen Hardware."
+          size="lg"
+        />
+        <span class="marke marke-premium">Pilot · auf Anfrage</span>
+      </div>
+
+      <div class="mt-10 grid md:grid-cols-3 gap-px bg-line border border-line">
+        {eigentumPunkte.map((punkt) => (
+          <div class="bg-surface p-6">
+            <p class="marginalie">{punkt.eyebrow}</p>
+            <p class="mt-3 font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">{punkt.titel}</p>
+            <p class="mt-2 text-sm text-ink-soft leading-relaxed">{punkt.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border border-line bg-surface px-6 py-5">
+        <p class="text-sm text-ink-soft">
+          Offline-Box für abgeschottete Umgebungen und individueller Gewichte-Export sind Teil des Pilotprogramms — Konditionen auf Anfrage.
+        </p>
+        <a href={PILOT_HREF} class="knopf knopf-linie shrink-0" data-cta="eigentum-pilot">{PILOT_CTA}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Unterlagen + Belege -->
+  <section id="unterlagen" class="py-16 sm:py-20 border-b border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center">
         <SectionHeader
@@ -435,7 +461,7 @@ const faq = [
         />
         <div class="mt-7 flex flex-wrap justify-center gap-4">
           <a href={vereinbarungHref} class="knopf knopf-accent" data-cta="unterlagen-vereinbarung">§203-Zusatzvereinbarung</a>
-          <a href="/unterlagen" class="knopf knopf-linie">Alle Unterlagen</a>
+          <a href="/unterlagen" class="knopf knopf-linie" data-cta="unterlagen-alle">Alle Unterlagen</a>
         </div>
       </div>
 
@@ -448,12 +474,12 @@ const faq = [
     </div>
   </section>
 
-  <!-- 7. Grenzen — wer hier falsch ist. Vertrauen entsteht auch durch Absagen. -->
-  <section id="grenzen" class="py-16 sm:py-20 border-b border-line">
+  <!-- 8. Grenzen — wann wir nicht passen. -->
+  <section id="grenzen" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader
         eyebrow="Wann wir nicht passen"
-        title="Lieber hier als im Audit: wann Sie einen anderen Anbieter nehmen sollten."
+        title="Lieber hier als im Projekt: wann ein anderes Setup besser passt."
         size="lg"
         class="mb-8"
       />
@@ -464,135 +490,63 @@ const faq = [
             <p class="mt-2 text-sm text-ink-soft leading-relaxed">{g.antwort}</p>
           </div>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Checkliste — die kostenlose Stufe der Angebotsleiter. Einziges Feld: E-Mail. -->
-  <section id="checkliste" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-center">
-        <div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <p class="marginalie">Stufe 01 · kostenlos</p>
-            <span class="marke marke-accent">PDF, eine Seite</span>
-          </div>
-          <h2 class="mt-3 display display-l text-ink">Bevor Sie irgendetwas kaufen: <span class="text-accent">prüfen Sie, ob es bei Ihnen überhaupt zulässig ist.</span></h2>
-          <p class="mt-5 text-ink-soft leading-relaxed max-w-lg">
-            Die 12 Punkte, die vor dem KI-Einsatz in Kanzlei oder Praxis geklärt sein sollten — § 203 StGB, DSGVO und AI Act auf einer Seite, in der Reihenfolge, in der sie tatsächlich anfallen.
+        <div class="bg-surface p-6 sm:col-span-2">
+          <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Kein Training auf Ausgaben fremder Anbieter gegen deren Bedingungen</p>
+          <p class="mt-2 text-sm text-ink-soft leading-relaxed">
+            Wir trainieren nicht auf Antworten von Anbietern, deren Nutzungsbedingungen die Verwendung zum Training konkurrierender Modelle untersagen. Grundlage für Schritt 02 sind ausschließlich Ihre eigenen Daten, Ihre Aufgaben und Ihre per Opt-in freigegebenen Beispiele.
           </p>
-          <ul class="mt-6 space-y-2.5">
-            {['Keine Registrierung, nur E-Mail', 'Direkt an Ihren DSB weiterleitbar', 'Gilt auch, wenn Sie sich gegen uns entscheiden'].map((punkt) => (
-              <li class="flex items-start gap-2.5 text-sm text-ink-soft">
-                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-accent"></span>
-                {punkt}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <InfografikForm id="checkliste" quelle="startseite" />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 9. Einstieg wählen — volle Leiter inkl. §203-Dossier: für diese Zielgruppe der natürliche Zwischenschritt. -->
-  <section id="leiter" class="py-16 sm:py-24 border-b border-line">
+  <!-- 9. Einstieg — Schritt 01 kostet nichts + Pilot-Box für Schritt 02/03. -->
+  <section id="einstieg" class="py-16 sm:py-24 border-b border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader
-        eyebrow="Einstieg wählen"
-        title="Wie Sie starten."
-        lead="Kostenlose Checkliste, das §203-Dossier zum Festpreis oder die laufende Prüfspur im Abo — Sie steigen ein, wo Sie stehen."
+        eyebrow="Einstieg"
+        title="Schritt 01 kostet nichts."
+        lead="Starten Sie mit Checkliste, Freigabedossier oder laufendem Nachweis über unser deutsches Gateway — und entscheiden Sie danach, ob ein eigenes Modell folgt."
         size="lg"
       />
       <div class="mt-10">
         <LeiterTabelle />
       </div>
-      <div class="mt-8 grid md:grid-cols-2 gap-6">
-        <div class="border border-line bg-surface p-6">
-          <p class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Souveränitäts-Garantie</p>
-          <p class="mt-2 font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Geprüfte Rechtssicherheit bei Kammerprüfung</p>
-          <p class="mt-2 text-sm text-ink-soft leading-relaxed">
-            Sollte unsere §203-Zusatzvereinbarung oder die Nürnberg-Infrastruktur bei einer offiziellen Prüfung Ihrer Kammer oder Ihres Datenschutzbeauftragten beanstandet werden, erstatten wir Ihnen 100% der Abo-Gebühren der letzten 12 Monate.
-          </p>
-        </div>
-        <div class="border border-line bg-surface p-6">
-          <p class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Freigabedossier (€39)</p>
-          <p class="mt-2 font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Vollständig anrechenbar</p>
-          <p class="mt-2 text-sm text-ink-soft leading-relaxed">
-            Wenn Sie das §203-Freigabedossier zum Start erwerben, wird der volle Betrag (€39) bei einem späteren Wechsel in das Compliance-Abo (€290/Mo) vollständig verrechnet.
-          </p>
-        </div>
-      </div>
-      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border border-line bg-surface px-6 py-4">
-        <p class="text-sm text-ink-soft">
-          Deutschland-Inferenz: 5 Mio. Token/Monat kostenlos, im Compliance-Tarif 25 Mio. Token inklusive.
-        </p>
-        <a href="/deutschland-inferenz" class="text-sm font-semibold text-accent hover:underline whitespace-nowrap">Tarife und Modell →</a>
-      </div>
-    </div>
-  </section>
 
-  <!-- 10. Zugang -->
-  <section id="zugang" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-      <SectionHeader
-        eyebrow="Zugang"
-        title="Zugangsschlüssel sichern."
-        lead="Keine Kreditkarte, kein Verkaufsgespräch. Wir vergeben Zugangsschlüssel aktuell manuell."
-        size="lg"
-        align="center"
-      />
-      <ScarcityBlock
-        class="mt-8 kontingent-akzent"
-        total={KONTINGENT.plaetze}
-        taken={KONTINGENT.vergeben}
-        layout="band"
-        badgeText="Noch {left} von {total} Zugangsschlüsseln diesen Monat frei"
-        bandTitle="Zugangsschlüssel frei diesen Monat"
-        bandBody={`Wir vergeben Zugangsschlüssel manuell und zeichnen jede §203-Zusatzvereinbarung persönlich gegen — deshalb pro Monat begrenzt. ${KONTINGENT.vergeben} von ${KONTINGENT.plaetze} bereits vergeben.`}
-      />
-      <div class="mt-4">
-        <ZugangForm />
-      </div>
-    </div>
-  </section>
-
-  <!--
-    11. Weitere Wege — Router und Sidecar für alle ohne § 203. Steht nach dem
-    Zugang, damit die Hauptzielgruppe nicht vor dem Formular abbiegt; der
-    base_url-Wechsel bleibt als Argument für Entwickler erhalten.
-  -->
-  <section id="weitere-wege" class="py-16 sm:py-20 border-b border-line">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <SectionHeader
-        eyebrow="Ohne § 203"
-        title="Kein Berufsgeheimnisträger? Dann gibt es zwei weitere Wege."
-        lead="Für Unternehmen und Entwicklerteams, die mehr Modellauswahl brauchen oder ihre bestehende Cloud behalten wollen — mit derselben Prüfspur, aber ohne §203-Zusatzvereinbarung, weil dort Anbieter beteiligt sind, die wir nicht verpflichten können."
-        size="lg"
-      />
-      <div class="mt-10 grid grid-cols-1 lg:grid-cols-[1fr_1fr_1.1fr] gap-px bg-line border border-line">
-        {[router, sidecar].map((p) => (
-          <div class="bg-surface p-6 flex flex-col min-w-0">
-            <p class="font-mono text-[11px] uppercase tracking-[.16em] text-ink-faint">{p.eyebrow}</p>
-            <p class="mt-2 font-display font-bold text-ink text-xl" style="font-variation-settings: 'wdth' 90;">{p.name}</p>
-            <p class="mt-2 text-sm text-ink-soft leading-relaxed flex-grow">{p.einzeiler}</p>
-            <p class="mt-4 font-mono text-sm font-semibold text-ink">{p.kosten}</p>
-            <a href={p.href} class="mt-3 text-sm font-semibold text-accent hover:underline" data-cta={`weitere-wege-${p.produktId}`}>{p.name} ansehen →</a>
+      <div class="mt-8 border border-accent/30 bg-surface p-6 sm:p-8 grid lg:grid-cols-[1.4fr_1fr] gap-8 items-center">
+        <div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <p class="marginalie text-accent">Schritt 02 &amp; 03 · Pilotprogramm</p>
+            <span class="marke marke-premium">Wenige Pilotprojekte</span>
           </div>
-        ))}
-        <div class="bg-ink-deep p-6 flex flex-col min-w-0">
-          <p class="font-mono text-[11px] uppercase tracking-[.16em] text-ink-faint">Der ganze Wechsel</p>
-          <pre class="mt-3 text-sm font-mono text-[#dbe2ef] overflow-x-auto leading-relaxed"><code>{wechsel}</code></pre>
-          <p class="mt-3 text-sm text-[#dbe2ef]/80 leading-relaxed flex-grow">Requests, Responses und Streaming bleiben identisch — für jedes OpenAI-SDK, Cursor, Claude Code und Copilot.</p>
-          <a href="/einstufung" class="mt-4 text-sm font-semibold text-accent-bright hover:underline" data-cta="weitere-wege-einstufung">Welcher Weg passt? Vier Fragen →</a>
+          <p class="mt-4 font-display font-bold text-xl text-ink" style="font-variation-settings: 'wdth' 90;">
+            Eigenes Modell trainieren, prüfen &amp; behalten
+          </p>
+          <p class="mt-2 flex items-baseline gap-2">
+            <span class="display display-m text-ink">auf Anfrage</span>
+            <span class="text-ink-faint text-sm">Pilotkonditionen nach Aufgabe und Umfang</span>
+          </p>
+          <p class="mt-3 text-sm text-ink-soft leading-relaxed max-w-2xl">
+            EU-Training auf Ihren freigegebenen Opt-in-Daten, Auswertung auf Ihren Testfällen sowie Betrieb auf deutscher Hardware oder Download der Gewichte.
+          </p>
         </div>
+        <a href={PILOT_HREF} class="knopf knopf-accent w-full lg:w-fit lg:ml-auto" data-cta="einstieg-pilot">
+          {PILOT_CTA}
+        </a>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border border-line bg-surface px-6 py-4">
+        <p class="text-sm text-ink-soft">
+          Deutschland-Inferenz (Schritt 01): auf Servern der DataFortress.cloud GmbH in Nürnberg — hier läuft auf Wunsch auch Ihr eigenes Modell.
+        </p>
+        <a href="/deutschland-inferenz" class="text-sm font-semibold text-accent hover:underline whitespace-nowrap" data-cta="einstieg-inferenz">
+          Deutschland-Inferenz ansehen →
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- 12. FAQ -->
+  <!-- 10. FAQ -->
   <section id="faq" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader eyebrow="FAQ" title="Häufige Fragen." size="lg" class="mb-10" />
@@ -600,29 +554,14 @@ const faq = [
     </div>
   </section>
 
-  <!-- 13. Abschluss — die Seite endet auf einer Handlung, nicht auf einer Frage. -->
+  <!-- 11. Abschluss -->
   <CtaBand
     id="abschluss"
-    title="Ihre Schweigepflicht endet nicht beim Dienstleister. Unsere auch nicht."
-    body="Lesen Sie die Vereinbarung, testen Sie mit 5 Mio. Token ohne Zahlungsmittel — und entscheiden Sie dann."
-    cta={{ label: 'Kostenlos testen', href: testHref, track: 'abschluss-test' }}
-    secondary={{ label: 'Vereinbarung lesen', href: vereinbarungHref, track: 'abschluss-vereinbarung' }}
+    title={MOTTO_KURZ}
+    body={`${MOTTO} Starten Sie konform über unser deutsches Gateway und prüfen Sie im Pilotprogramm, ob ein eigenes Modell Ihre Aufgabe trägt.`}
+    cta={{ label: PILOT_CTA, href: PILOT_HREF, track: 'abschluss-pilot' }}
+    secondary={{ label: START_CTA, href: START_HREF, track: 'abschluss-start' }}
   >
-    <span slot="eyebrow" class="marke marke-dunkel">Noch {frei} Plätze diesen Monat</span>
-    <svg slot="cta-icon" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+    <svg slot="cta-icon" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
   </CtaBand>
-
-  <ConversionTracking states={[
-    { flag: 'zugang_gesendet', revealId: 'zugang-gesendet', event: 'zugang', label: 'Zugang Waitlist' },
-    {
-      flag: 'infografik_gesendet',
-      revealId: 'checkliste-gesendet',
-      event: 'infografik',
-      label: 'EU-KI-Recht Checkliste',
-      // Ein Freebie ist keine Kaufabsicht. Ohne eigenes Event optimiert Meta
-      // die Anzeigenauslieferung sonst auf Gratis-Downloader statt auf Leads.
-      metaEvent: 'FreeDownload',
-      metaCustom: true,
-    },
-  ]} />
 </Site>

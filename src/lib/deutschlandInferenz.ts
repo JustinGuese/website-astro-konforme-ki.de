@@ -1,11 +1,12 @@
 import type { CompareColumn, CompareRow } from '@justinguese/astro-kit/lib/compare';
 
 /**
- * Daten für /deutschland-inferenz — die gehostete Qwen3.8-27B-Inferenz, betrieben von
- * der DataFortress.cloud GmbH auf eigener Hardware in Nürnberg. Getrennt von
- * `preise.ts`, weil die Spalten hier (Enthalten/Überschreitung) nicht in die
- * `Tarif`/`PricingCards`-Form passen und ein Umbiegen dort mehr verschleiert
- * als vereinfacht.
+ * Daten für /deutschland-inferenz — die gehostete Inferenz, betrieben von der
+ * DataFortress.cloud GmbH auf eigener Hardware in Nürnberg (Schritt 1 für den
+ * konformen Start mit Qwen3.8-27B und Schritt 3 für den späteren Betrieb Ihres
+ * eigenen Modells). Getrennt von `preise.ts`, weil die Spalten hier
+ * (Enthalten/Überschreitung) nicht in die `Tarif`/`PricingCards`-Form passen und
+ * ein Umbiegen dort mehr verschleiert als vereinfacht.
  */
 
 export interface InferenzTarif {

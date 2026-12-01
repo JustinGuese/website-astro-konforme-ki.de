@@ -12,7 +12,7 @@ interface Props {
 
 const {
   titel = 'Von der Rechtslage zur Freigabe.',
-  brueckentext = 'Sie wissen jetzt, was gilt. Der schwierige Teil ist der Nachweis, dass Sie es einhalten — genau dafür gibt es konforme-ki.de.',
+  brueckentext = 'Sie wissen jetzt, was gilt. Der erste Schritt ist der Nachweis über unser deutsches Gateway — und im Pilotprogramm wird daraus auf Wunsch Ihr eigenes Modell in der EU.',
 } = Astro.props;
 
 /** Nur die ersten beiden Stufen: kostenloser Einstieg und das €39-Dossier. */
@@ -42,7 +42,7 @@ const stufen = LEITER.slice(0, 2);
     </div>
 
     <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-      <a href="/?tarif=compliance#zugang" class="knopf knopf-accent" data-cta="ratgeber-zugang">
+      <a href="/deutschland-inferenz?tarif=compliance#zugang" class="knopf knopf-accent" data-cta="ratgeber-zugang">
         Zugangsschlüssel sichern
         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
       </a>

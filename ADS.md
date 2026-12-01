@@ -1,5 +1,7 @@
 # ADS.md - Meta-Kampagnen für konforme-ki.de (konsolidiert)
 
+> Stand 2026-12-01: Kampagnen 1–6 bewerben die alte Positionierung. Neue Anzeigen müssen auf `angebot.ts` basieren und `MOTTO_NEUTRAL` statt „ChatGPT“ verwenden (Markenrecht, Meta-Review).
+
 Ersetzt die vorherige Fassung mit 6 Kampagnen × 5 Texten × 5 Headlines (150 Kombinationen).
 Neue Struktur: **5 Kampagnen, je 1 Ad Set, je 5 Headlines und 5 Primary Texts.**
 

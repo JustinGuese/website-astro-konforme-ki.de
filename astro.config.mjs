@@ -8,13 +8,24 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://konforme-ki.de',
 
-  // `/eu-inferenz` wurde zu `/deutschland-inferenz` umbenannt, war aber bereits
-  // in Navigation und Sitemap ausgeliefert. Deploy läuft auf GitHub Pages —
-  // dort gibt es keine Server-Weiterleitungen, also erzeugt Astro im statischen
-  // Build die Meta-Refresh-Seite mitsamt Canonical. Aus der Sitemap ausgeschlossen,
-  // damit die Weiterleitungsseite nicht neben ihrem Ziel indexiert wird.
+  // `/eu-inferenz` wurde zu `/deutschland-inferenz` umbenannt; die übrigen
+  // alten Routen wurden am 2026-12-01 auf das einheitliche Angebot (`/`)
+  // zusammengeführt. Deploy läuft auf GitHub Pages — dort gibt es keine
+  // Server-Weiterleitungen, also erzeugt Astro im statischen Build jeweils die
+  // Meta-Refresh-Seite mitsamt Canonical. Alle alten Pfade sind aus der Sitemap
+  // ausgeschlossen, damit die Weiterleitungsseiten nicht neben dem Ziel
+  // indexiert werden.
   redirects: {
     '/eu-inferenz': '/deutschland-inferenz',
+    '/router': '/',
+    '/sidecar': '/',
+    '/einstufung': '/',
+    '/integrationen': '/',
+    '/mittelstand': '/',
+    '/mittelstand/website': '/',
+    '/mittelstand/digitales-buero': '/',
+    '/mittelstand/rechtssicher-online': '/',
+    '/mittelstand/check': '/',
   },
 
   integrations: [
@@ -22,7 +33,19 @@ export default defineConfig({
       sitemapConfig({
         priorities: { '/': 1.0, '/ratgeber/': 0.9 },
         legalPaths: ['/impressum', '/datenschutz', '/agb', '/rdg-hinweis'],
-        exclude: ['/pdf-quelle', '/eu-inferenz'],
+        exclude: [
+          '/pdf-quelle',
+          '/eu-inferenz',
+          '/router',
+          '/sidecar',
+          '/einstufung',
+          '/integrationen',
+          '/mittelstand',
+          '/mittelstand/website',
+          '/mittelstand/digitales-buero',
+          '/mittelstand/rechtssicher-online',
+          '/mittelstand/check',
+        ],
       }),
     ),
   ],
