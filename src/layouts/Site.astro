@@ -8,9 +8,11 @@ import Attribution from '@justinguese/astro-kit/Attribution.astro';
 import FunnelTracking from '@justinguese/astro-kit/FunnelTracking.astro';
 import { organizationSchema } from '@justinguese/astro-kit/lib/seo';
 import { site } from '../config/site';
-import { MOTTO, MOTTO_KURZ, PILOT_CTA, PILOT_HREF } from '../lib/angebot';
+import { counterpartHref, localeHref, switchHref, type Locale } from '../i18n/routes';
+import { getUi, type NavItem } from '../i18n/ui';
 
 interface Props {
+  lang?: Locale;
   title?: string;
   description?: string;
   noindex?: boolean;
@@ -26,61 +28,36 @@ interface Props {
   footerVariante?: 'standard' | 'mittelstand';
 }
 
-interface NavItem {
-  href: string;
-  label: string;
-  kinder?: { href: string; label: string; kurz: string }[];
-  topEyebrow?: string;
-  topLabel?: string;
-}
-
 const {
-  title = `${MOTTO} | konforme-ki.de`,
-  description = 'Erst konform über unser deutsches Gateway, dann Ihr eigenes offenes Modell aus EU-Training — geprüft auf Ihren Testfällen, gehostet in DE oder zum Download.',
+  lang = 'de',
   noindex = false,
   artikel,
   nav: navProp,
-  headerCta = { href: PILOT_HREF, label: PILOT_CTA, kurz: 'Anfragen', track: 'header' },
-  sticky = {
-    href: PILOT_HREF,
-    cta: 'sticky',
-    note: MOTTO_KURZ,
-    label: PILOT_CTA,
-    hideNear: ['hero', 'einstieg', 'abschluss', 'zugang'],
-  },
+  headerCta: headerCtaProp,
+  sticky: stickyProp,
   footerVariante: _footerVariante = 'standard',
 } = Astro.props;
 
-/**
- * Ratgeber ist ein Aufklappmenü; alle anderen Einträge sind einfache Links.
- * `topEyebrow`/`topLabel` beschriften den Übersichtslink oben im Aufklappmenü.
- */
-const standardNav: NavItem[] = [
-  { href: '/#weg', label: 'Ansatz' },
-  { href: '/deutschland-inferenz', label: 'Deutschland-Inferenz' },
-  { href: '/unterlagen', label: 'Unterlagen' },
-  { href: '/preise', label: 'Preise' },
-  {
-    href: '/ratgeber',
-    label: 'Ratgeber',
-    topEyebrow: 'Alle Ratgeber',
-    topLabel: 'Übersicht ansehen →',
-    kinder: [
-      { href: '/ratgeber/chatgpt-kanzlei-datenschutz', label: 'ChatGPT in der Kanzlei', kurz: 'Was § 203 StGB Anwälten verbietet' },
-      { href: '/ratgeber/chatgpt-steuerberater', label: 'ChatGPT für Steuerberater', kurz: 'Mandantendaten, DSGVO und § 203' },
-      { href: '/ratgeber/ki-arztpraxis-datenschutz', label: 'KI in der Arztpraxis', kurz: 'Art. 9 DSGVO und Patientendaten' },
-      { href: '/ratgeber/avv-ki-anbieter', label: 'AVV für KI-Anbieter', kurz: 'Was nach Art. 28 DSGVO drinstehen muss' },
-      { href: '/ratgeber/verarbeitungsverzeichnis-ki', label: 'KI im Verarbeitungsverzeichnis', kurz: 'Der Art. 30-Eintrag, Feld für Feld' },
-      { href: '/ratgeber/dsgvo-konforme-ki-alternativen', label: 'DSGVO-konforme KI-Alternativen', kurz: 'EU-gehostete Modelle im Vergleich' },
-    ],
-  },
-  { href: '/eu-ki-recht', label: 'EU-KI-Recht' },
-];
-const nav = navProp ?? standardNav;
+const ui = getUi(lang);
+const title = Astro.props.title ?? ui.defaultTitle;
+const description = Astro.props.description ?? ui.defaultDescription;
+const nav = navProp ?? ui.nav;
+const headerCta = headerCtaProp ?? ui.headerCta;
+const sticky = stickyProp === undefined ? ui.sticky : stickyProp;
+
+const origin = Astro.site ?? Astro.url;
+const dePath = counterpartHref(Astro.url.pathname, 'de');
+const enPath = counterpartHref(Astro.url.pathname, 'en');
+const deHref = dePath !== null ? new URL(dePath, origin).href : null;
+const enHref = enPath !== null ? new URL(enPath, origin).href : null;
+
+const homeHref = localeHref('/', lang);
+const deSwitchHref = switchHref(Astro.url.pathname, 'de');
+const enSwitchHref = switchHref(Astro.url.pathname, 'en');
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang={ui.htmlLang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -97,7 +74,7 @@ const nav = navProp ?? standardNav;
       title={title}
       description={description}
       siteName={site.name}
-      locale={site.locale}
+      locale={ui.ogLocale}
       ogType={artikel ? 'article' : 'website'}
       image="/og-image.svg"
       noindex={noindex}
@@ -106,16 +83,27 @@ const nav = navProp ?? standardNav;
         modifiedTime: artikel?.geaendert,
         section: artikel?.kategorie,
       }}
-      schemas={[organizationSchema({
-        name: site.name,
-        legalName: site.legalName,
-        url: `${site.url}/`,
-        description: site.description,
-        address: site.address,
-        areaServed: site.areaServed,
-        logo: `${site.url}/og-image.svg`,
-      })]}
+      schemas={[{
+        ...organizationSchema({
+          name: site.name,
+          legalName: site.legalName,
+          url: `${site.url}/`,
+          description: ui.siteDescription,
+          address: site.address,
+          areaServed: ui.areaServed,
+          logo: `${site.url}/og-image.svg`,
+        }),
+        inLanguage: ui.inLanguage,
+      }]}
     />
+
+    {deHref && enHref && (
+      <>
+        <link rel="alternate" hreflang="de" href={deHref} />
+        <link rel="alternate" hreflang="en" href={enHref} />
+        <link rel="alternate" hreflang="x-default" href={deHref} />
+      </>
+    )}
 
     <slot name="head" />
 
@@ -126,10 +114,10 @@ const nav = navProp ?? standardNav;
     <div class="kette-strich" id="kette-strich"></div>
 
     <header class="border-b border-line py-3.5 relative z-50 bg-canvas/95 backdrop-blur">
-      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
-        <a href="/" class="flex items-center gap-2.5 group shrink-0">
-          <span class="inline-flex h-8 w-8 items-center justify-center bg-ink text-canvas font-mono text-xs font-bold">K</span>
-          <span class="font-display text-[15px] font-bold tracking-tight text-ink" style="font-variation-settings: 'wdth' 90;">
+      <nav class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex justify-between items-center gap-2 sm:gap-4">
+        <a href={homeHref} class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+          <span class="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-ink text-canvas font-mono text-xs font-bold">K</span>
+          <span class="font-display text-sm sm:text-[15px] font-bold tracking-tight text-ink" style="font-variation-settings: 'wdth' 90;">
             konforme-ki<span class="text-accent">.de</span>
           </span>
         </a>
@@ -166,12 +154,40 @@ const nav = navProp ?? standardNav;
           )))}
         </div>
 
-        <a href={headerCta.href} class="knopf knopf-accent !py-2 !px-3 sm:!px-4 !text-sm shrink-0" data-cta={headerCta.track}>
-          <!-- Auf sehr schmalen Geräten würde die Langform Kopfzeile und Seite
-               horizontal aufschieben; unten steht ohnehin die Sticky-Leiste. -->
-          <span class="sm:hidden">{headerCta.kurz}</span>
-          <span class="hidden sm:inline">{headerCta.label}</span>
-        </a>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="inline-flex items-center gap-1 font-mono text-[11px] sm:text-xs" role="group" aria-label={ui.switcher.ariaLabel}>
+            <a
+              href={deSwitchHref}
+              hreflang="de"
+              lang="de"
+              title={ui.switcher.deTitle}
+              aria-current={lang === 'de' ? 'page' : undefined}
+              class:list={[
+                'px-1 py-0.5 transition-colors',
+                lang === 'de' ? 'text-ink font-bold' : 'text-ink-faint hover:text-ink',
+              ]}
+            >{ui.switcher.deLabel}</a>
+            <span class="text-line-deep select-none" aria-hidden="true">|</span>
+            <a
+              href={enSwitchHref}
+              hreflang="en"
+              lang="en"
+              title={ui.switcher.enTitle}
+              aria-current={lang === 'en' ? 'page' : undefined}
+              class:list={[
+                'px-1 py-0.5 transition-colors',
+                lang === 'en' ? 'text-ink font-bold' : 'text-ink-faint hover:text-ink',
+              ]}
+            >{ui.switcher.enLabel}</a>
+          </div>
+
+          <a href={headerCta.href} class="knopf knopf-accent !py-1.5 !px-2.5 sm:!py-2 sm:!px-4 !text-xs sm:!text-sm shrink-0" data-cta={headerCta.track}>
+            <!-- Auf sehr schmalen Geräten würde die Langform Kopfzeile und Seite
+                 horizontal aufschieben; unten steht ohnehin die Sticky-Leiste. -->
+            <span class="sm:hidden">{headerCta.kurz}</span>
+            <span class="hidden sm:inline">{headerCta.label}</span>
+          </a>
+        </div>
       </nav>
     </header>
 
@@ -186,45 +202,43 @@ const nav = navProp ?? standardNav;
           <div>
             <span class="font-display text-sm font-bold text-ink" style="font-variation-settings: 'wdth' 90;">konforme-ki<span class="text-accent">.de</span></span>
             <p class="mt-3 text-ink-faint leading-relaxed">
-              {MOTTO_KURZ} Deutsches Gateway, EU-Training und Betrieb auf deutschen Servern — ohne eigenes ML-Team.
+              {ui.sticky.note} {ui.footer.tagline}
             </p>
           </div>
           <div>
-            <p class="marginalie mb-3">Angebot</p>
+            <p class="marginalie mb-3">{ui.footer.offerHeading}</p>
             <div class="flex flex-col gap-2 text-ink-soft">
-              <a href="/#weg" class="hover:text-ink">Ansatz</a>
-              <a href="/deutschland-inferenz" class="hover:text-ink">Deutschland-Inferenz</a>
-              <a href="/preise" class="hover:text-ink">Preise</a>
-              <a href="/playground" class="hover:text-ink">Playground</a>
-              <a href={PILOT_HREF} class="hover:text-ink" data-cta="footer-pilot">{PILOT_CTA}</a>
+              {ui.footer.offerLinks.map((link) => (
+                <a href={link.href} class="hover:text-ink">{link.label}</a>
+              ))}
+              <a href={ui.headerCta.href} class="hover:text-ink" data-cta="footer-pilot">{ui.headerCta.label}</a>
             </div>
           </div>
           <div>
-            <p class="marginalie mb-3">Recht &amp; Nachweis</p>
+            <p class="marginalie mb-3">{ui.footer.lawHeading}</p>
             <div class="flex flex-col gap-2 text-ink-soft">
-              <a href="/eu-ki-recht" class="hover:text-ink">EU-KI-Recht</a>
-              <a href="/unterlagen" class="hover:text-ink">Unterlagen</a>
-              <a href="/kontakt" class="hover:text-ink" data-contact-cta="footer">Kontakt</a>
+              {ui.footer.lawLinks.map((link) => (
+                <a href={link.href} class="hover:text-ink" data-contact-cta={link.contactCta}>{link.label}</a>
+              ))}
             </div>
           </div>
           <div>
-            <p class="marginalie mb-3">Ratgeber</p>
+            <p class="marginalie mb-3">{ui.footer.guidesHeading}</p>
             <div class="flex flex-col gap-2 text-ink-soft">
               {nav.find((n) => n.href === '/ratgeber')?.kinder?.slice(0, 4).map((kind) => (
                 <a href={kind.href} class="hover:text-ink">{kind.label}</a>
               ))}
-              <a href="/ratgeber" class="text-accent hover:underline">Alle Ratgeber →</a>
+              <a href="/ratgeber" class="text-accent hover:underline">{ui.footer.allGuidesLabel}</a>
             </div>
           </div>
           <div>
-            <p class="marginalie mb-3">Rechtliches</p>
+            <p class="marginalie mb-3">{ui.footer.legalHeading}</p>
             <div class="flex flex-col gap-2 text-ink-soft">
-              <a href="/impressum" class="hover:text-ink">Impressum</a>
-              <a href="/datenschutz" class="hover:text-ink">Datenschutzerklärung</a>
-              <a href="/agb" class="hover:text-ink">AGB</a>
-              <a href="/rdg-hinweis" class="hover:text-ink">RDG-Hinweis</a>
+              {ui.footer.legalLinks.map((link) => (
+                <a href={link.href} class="hover:text-ink">{link.label}</a>
+              ))}
               <button type="button" data-consent-reopen class="text-left hover:text-ink cursor-pointer underline-offset-4 hover:underline">
-                Cookie-Einstellungen
+                {ui.footer.cookieSettings}
               </button>
             </div>
           </div>
@@ -235,13 +249,7 @@ const nav = navProp ?? standardNav;
 
     <CookieBanner
       privacyHref={site.privacyHref}
-      strings={{
-        message: 'Wir verwenden Cookies für Reichweitenmessung und Werbeanzeigen erst nach Ihrer Zustimmung. Details in unserer',
-        privacyLinkLabel: 'Datenschutzerklärung',
-        acceptLabel: 'Alle akzeptieren',
-        declineLabel: 'Alle ablehnen',
-        regionLabel: 'Cookie-Einwilligung',
-      }}
+      strings={ui.cookieBanner}
     />
 
     {sticky && (
