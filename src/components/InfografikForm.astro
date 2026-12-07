@@ -1,26 +1,35 @@
 ---
 import FormBlock from '@justinguese/astro-kit/FormBlock.astro';
 import { site } from '../config/site';
+import type { Locale } from '../i18n/routes';
+import { getUi } from '../i18n/ui';
 
 interface Props {
   /** Herkunft, damit Einsendungen von Startseite und /eu-ki-recht trennbar sind. */
   quelle?: string;
   /** Eigene id, falls das Formular zweimal auf einer Seite steht. */
   id?: string;
+  lang?: Locale;
 }
 
-const { quelle = 'eu-ki-recht', id = 'infografik' } = Astro.props;
+const { quelle = 'eu-ki-recht', id = 'infografik', lang = 'de' } = Astro.props;
+const ui = getUi(lang);
+const isEn = lang === 'en';
 ---
 
 <div id={`${id}-gesendet`} class="hidden border border-accent bg-accent-pale text-ink p-6 text-sm">
-  <span class="marke marke-accent mb-3">Angekommen</span>
-  <p class="mt-2">Danke! Hier ist Ihre Checkliste als PDF.</p>
+  <span class="marke marke-accent mb-3">{ui.common.received}</span>
+  <p class="mt-2">
+    {isEn
+      ? 'Thank you! Here is your checklist as a PDF (German).'
+      : 'Danke! Hier ist Ihre Checkliste als PDF.'}
+  </p>
   <a
     href="/downloads/eu-ki-recht-checkliste.pdf"
     download
     class="knopf knopf-accent mt-4"
   >
-    PDF herunterladen
+    {isEn ? 'Download PDF (German)' : 'PDF herunterladen'}
   </a>
 </div>
 
@@ -29,23 +38,30 @@ const { quelle = 'eu-ki-recht', id = 'infografik' } = Astro.props;
   variant={id}
   name="infografik"
   success={{ flag: 'infografik_gesendet', anchor: id }}
-  submitLabel="Checkliste per PDF"
+  submitLabel={isEn ? 'Get checklist PDF (German)' : 'Checkliste per PDF'}
   submitClass="!w-auto !py-3 whitespace-nowrap"
   class={`${id}-form bg-surface border border-line p-6 sm:p-7 flex flex-col sm:flex-row gap-4 items-stretch`}
 >
   <input type="hidden" name="quelle" value={quelle} />
   <input type="hidden" name="tarif" value="checkliste" />
+  {isEn && <input type="hidden" name="sprache" value="en" />}
 
-  <label for={`${id}-email`} class="sr-only">E-Mail</label>
+  <label for={`${id}-email`} class="sr-only">{ui.forms.emailLabel}</label>
   <input
     id={`${id}-email`} name="email" type="email" required autocomplete="email"
     class="flex-1 border border-line bg-canvas px-4 py-3 text-base text-ink placeholder-ink-faint focus:outline-none focus:border-accent"
-    placeholder="sie@unternehmen.de"
+    placeholder={ui.forms.emailPlaceholder}
   />
 </FormBlock>
-<p class="mt-3 font-mono text-xs text-ink-faint">
-  Keine Weiterleitung an Dritte. Mit dem Absenden stimmen Sie unserer <a href="/datenschutz" class="underline hover:text-ink">Datenschutzerklärung</a> zu.
-</p>
+{isEn ? (
+  <p class="mt-3 font-mono text-xs text-ink-faint">
+    Note: the checklist PDF and follow-up emails are in German. No sharing with third parties. By submitting, you agree to our <a href="/datenschutz" class="underline hover:text-ink">{ui.common.privacyPolicyLabel}</a>.
+  </p>
+) : (
+  <p class="mt-3 font-mono text-xs text-ink-faint">
+    Keine Weiterleitung an Dritte. Mit dem Absenden stimmen Sie unserer <a href="/datenschutz" class="underline hover:text-ink">Datenschutzerklärung</a> zu.
+  </p>
+)}
 
 <script is:inline define:vars={{ id }}>
   (() => {
