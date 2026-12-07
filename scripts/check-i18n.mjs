@@ -3,7 +3,9 @@
  * Post-build verification script for DE + EN parity in `dist/`.
  * Zero external dependencies (Node built-ins only).
  *
- * Checks every canonical DE <-> EN route pair from PLAN-english.md:
+ * `/` and `/en/` sell different things, so they are not a pair: neither may carry hreflang.
+ *
+ * Checks every canonical DE <-> EN route pair:
  *   1. Both DE and EN HTML files exist in `dist/`.
  *   2. `<html lang="de">` on DE and `<html lang="en">` on EN.
  *   3. Reciprocal `<link rel="alternate" hreflang="de|en|x-default">` matching exact canonical URLs.
@@ -17,7 +19,6 @@ import path from 'node:path';
 const SITE_ORIGIN = 'https://konforme-ki.de';
 
 const ROUTE_PAIRS = [
-  { de: '/', en: '/en/' },
   { de: '/deutschland-inferenz', en: '/en/germany-inference' },
   { de: '/preise', en: '/en/pricing' },
   { de: '/kontakt', en: '/en/contact' },
@@ -372,6 +373,23 @@ function main() {
           `Link <a href="${href}"> points to unexpected non-EN path "${normPath}"`,
         );
       }
+    }
+  }
+
+  // The two home pages are not translations of each other.
+  for (const route of ['/', '/en/', '/en/client-files']) {
+    const file = routeToDistFile(distDir, route);
+    if (!fs.existsSync(file)) {
+      addError(route, 'Missing HTML file');
+      continue;
+    }
+    const clean = stripNonMarkup(fs.readFileSync(file, 'utf8'));
+    if (getAlternateLinks(clean).size > 0) addError(route, 'Must not declare hreflang alternates');
+    if (!route.startsWith('/en/')) continue;
+    for (const { href, hreflang } of extractAnchors(clean)) {
+      if (!href?.startsWith('/') || hreflang === 'de') continue;
+      const normPath = normalizePath(stripQueryAndHash(href));
+      if (DE_TO_EN.has(normPath) || normPath === '/') addError(route, `Link "${href}" leads to a German page`);
     }
   }
 

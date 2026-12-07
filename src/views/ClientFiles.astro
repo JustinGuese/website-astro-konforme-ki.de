@@ -1,0 +1,100 @@
+---
+/**
+ * `/en/client-files`: AI auf Mandantendaten und geistigem Eigentum, für
+ * Steuerberatungen und IP-lastige Firmen. Nur Englisch.
+ *
+ * Die Betriebsarten kommen aus `lib/en/saeulen.ts`. Aussagen zur Nicht-
+ * Speicherung nur mit „With Germany Inference“. Keine Siegel, keine Kunden-
+ * stimmen, keine Aussage, dass eine Vorschrift auf Lesende zutrifft.
+ */
+import Site from '../layouts/Site.astro';
+import CtaBand from '@justinguese/astro-kit/CtaBand.astro';
+import { BOOKING_URL } from '../config/site';
+import { SAEULEN } from '../lib/en/saeulen';
+import '../styles/landing.css';
+
+const kontakt = '/en/contact?interesse=client-files';
+
+const title = 'Use AI on client files, not a public tool | konforme-ki.de';
+const description =
+  'Use AI on client files without handing them to a public tool. You choose where it runs, you can self-host, and every request is logged.';
+
+const punkte = [
+  {
+    titel: 'You choose where it runs.',
+    text: 'With vetted EU providers, on our own servers, or in your own data center. Your files do not go into a public chat tool.',
+  },
+  {
+    titel: 'You can self-host.',
+    text: 'Dedicated servers placed in your own data center or colocation, operated by us.',
+  },
+  {
+    titel: 'Every request is logged.',
+    text: 'Time, model, token count and request ID go into a hash-chained audit trail you can export. With Germany Inference, the prompts and responses themselves are not stored.',
+  },
+  {
+    titel: 'EU hosting.',
+    text: 'Requests we or our providers host are processed in the EU.',
+  },
+];
+---
+
+<Site lang="en" title={title} description={description}>
+  <section id="hero" class="lp-hero">
+    <div class="lp-rahmen">
+      <p class="lp-kicker">For accountants and IP-heavy firms</p>
+      <h1 class="lp-h1">Use AI on client files without handing them to <em>a public tool.</em></h1>
+      <p class="lp-lead">You choose where it runs, you can self-host, and every request is logged.</p>
+      <div class="lp-knoepfe">
+        <a href={BOOKING_URL} class="knopf knopf-accent" data-cta="hero-book">Book a call</a>
+        <a href={kontakt} class="knopf knopf-linie" data-cta="hero-contact">Contact us</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="control" class="lp-abschnitt">
+    <div class="lp-rahmen">
+      <p class="lp-kicker">What you get</p>
+      <h2 class="lp-titel">Your files, your rules.</h2>
+      <div class="lp-zeilen">
+        {punkte.map((p) => (
+          <div class="lp-zeile">
+            <h3>{p.titel}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="where" class="lp-abschnitt">
+    <div class="lp-rahmen">
+      <p class="lp-kicker">Where it runs</p>
+      <h2 class="lp-titel">Three ways, from shared to your own building.</h2>
+      <div class="lp-zeilen">
+        {SAEULEN.map((s) => (
+          <div class="lp-zeile">
+            <h3>{s.name}</h3>
+            <p>{s.beschreibung}</p>
+          </div>
+        ))}
+      </div>
+      <p class="lp-text">None of this is legal advice. Check your own duties with your counsel or professional body.</p>
+      <p class="lp-links">
+        <a href="/en/germany-inference" data-cta="files-inference">Germany Inference</a>
+        <a href="/en/playground" data-cta="files-playground">See the audit trail (demo)</a>
+        <a href="/en/eu-ai-law" data-cta="files-law">EU AI Law</a>
+        <a href="/en/documents" data-cta="files-documents">Contract documents (German)</a>
+        <a href="/en/pricing" data-cta="files-pricing">Gateway pricing</a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    id="abschluss"
+    title="Tell us what your files are."
+    body="We will tell you where the AI can run and what gets logged."
+    cta={{ label: 'Book a call', href: BOOKING_URL, track: 'abschluss-book' }}
+    secondary={{ label: 'Contact us', href: kontakt, track: 'abschluss-contact' }}
+  />
+</Site>

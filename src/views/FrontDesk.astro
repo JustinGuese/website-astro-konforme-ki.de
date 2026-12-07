@@ -1,0 +1,148 @@
+---
+/**
+ * Englische Startseite (`/en/`): der AI front desk für Handwerksbetriebe.
+ * Bewusst KEINE Übersetzung der deutschen Startseite (Entscheidung 2026-12-07).
+ *
+ * Regeln: Jeder Handlungsaufruf ist „Book a call“ oder „Contact us“. Kein Preis,
+ * keine Demo-Nummer, keine Testimonials, keine Compliance-Siegel, keine Zahlen
+ * über verpasste Anrufe. Datenschutz und IP-Schutz stehen auf
+ * `/en/client-files`, nicht hier.
+ */
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import CtaBand from '@justinguese/astro-kit/CtaBand.astro';
+import { BOOKING_URL, site } from '../config/site';
+import foto from '../assets/justin-guese.png';
+import '../styles/landing.css';
+
+const kontakt = '/en/contact?interesse=frontdesk';
+
+const title = 'AI front desk for plumbers, roofers and trades | konforme-ki.de';
+const description =
+  'Stop losing customers to unanswered calls. An AI front desk that picks up, answers and books, day or night. For plumbers, roofers and other trades.';
+
+const probleme = [
+  {
+    titel: 'Calls ring out.',
+    szene: 'You are under a sink or up on a roof. The phone rings, nobody picks up, and the caller can try the next company on the list.',
+    antwort: 'The front desk picks up while you keep working.',
+  },
+  {
+    titel: 'Booking on a phone is a hassle.',
+    szene: 'Finding a free slot and typing an address with one hand, between jobs, in work gloves.',
+    antwort: 'The caller books during the call.',
+  },
+  {
+    titel: 'Questions arrive at 10pm.',
+    szene: 'Do you cover my area? Can someone come this week? By morning, they may have asked somebody else.',
+    antwort: 'It answers at 10pm, not the next day.',
+  },
+];
+
+const zweifel = [
+  {
+    frage: 'Can I keep my number?',
+    antwort: 'Yes. Your number stays yours. Calls forward to the front desk, either when you do not pick up or all the time, and we set that up with you.',
+  },
+  {
+    frage: 'What happens when it cannot answer?',
+    antwort: 'It takes a message: name, callback number and what the caller needs. You get it by email and call back.',
+  },
+  {
+    frage: 'Do callers know it is AI?',
+    antwort: 'Yes. It says it is an AI at the start of every call.',
+  },
+  {
+    frage: 'What does it cost?',
+    antwort: 'That depends on your setup. Contact us or book a call and we will give you a price.',
+  },
+];
+---
+
+<Site lang="en" title={title} description={description}>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    url: `${site.url}/en/`,
+    name: site.name,
+    inLanguage: 'en-US',
+    publisher: { '@type': 'Organization', name: site.name },
+  })} />
+
+  <section id="hero" class="lp-hero">
+    <div class="lp-rahmen">
+      <p class="lp-kicker">For plumbers, roofers and other trades</p>
+      <h1 class="lp-h1">Stop losing customers to <em>unanswered calls.</em></h1>
+      <p class="lp-lead">An AI front desk that picks up, answers and books, day or night.</p>
+      <div class="lp-knoepfe">
+        <a href={BOOKING_URL} class="knopf knopf-accent" data-cta="hero-book">Book a call</a>
+        <a href={kontakt} class="knopf knopf-linie" data-cta="hero-contact">Contact us</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="problems" class="lp-abschnitt">
+    <div class="lp-rahmen">
+      <p class="lp-kicker">The problem</p>
+      <h2 class="lp-titel">Where customers slip away.</h2>
+      <div class="lp-zeilen">
+        {probleme.map((p) => (
+          <div class="lp-zeile">
+            <h3>{p.titel}</h3>
+            <div>
+              <p>{p.szene}</p>
+              <p class="lp-antwort">{p.antwort}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="hear" class="lp-abschnitt">
+    <div class="lp-rahmen lp-schmal">
+      <p class="lp-kicker">Proof you can hear</p>
+      <h2 class="lp-titel">Hear it before you decide.</h2>
+      <p class="lp-text">Book a 30-minute call and we will let you hear it pick up. Bring the questions your customers actually ask.</p>
+      <div class="lp-knoepfe">
+        <a href={BOOKING_URL} class="knopf knopf-accent" data-cta="hear-book">Book a call</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions" class="lp-abschnitt">
+    <div class="lp-rahmen">
+      <p class="lp-kicker">Before you ask</p>
+      <h2 class="lp-titel">Fair questions.</h2>
+      <div class="lp-zeilen">
+        {zweifel.map((z) => (
+          <div class="lp-zeile">
+            <h3>{z.frage}</h3>
+            <p>{z.antwort}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="who" class="lp-abschnitt">
+    <div class="lp-rahmen lp-schmal">
+      <div class="lp-person">
+        <Image src={foto} alt="Justin Güse" width={288} densities={[1, 2]} class="lp-foto" />
+        <div>
+          <p class="lp-kicker">Who is behind it</p>
+          <h2 class="lp-titel">A small German company.</h2>
+          <p class="lp-text">I'm Justin Güse. We are DataFortress.cloud, a small company in Germany, which is why our address ends in .de. When you book a call, you talk to me.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    id="abschluss"
+    title="Stop losing customers to unanswered calls."
+    body="Tell us how calls reach you today, and we will show you what the front desk does with them."
+    cta={{ label: 'Book a call', href: BOOKING_URL, track: 'abschluss-book' }}
+    secondary={{ label: 'Contact us', href: kontakt, track: 'abschluss-contact' }}
+  />
+</Site>
