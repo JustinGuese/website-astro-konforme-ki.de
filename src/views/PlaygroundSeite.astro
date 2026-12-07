@@ -1,0 +1,107 @@
+---
+import Site from '../layouts/Site.astro';
+import Playground from '../components/Playground.astro';
+import type { Locale } from '../i18n/routes';
+import {
+  PILOT_CTA as PILOT_CTA_DE,
+  PILOT_HREF as PILOT_HREF_DE,
+  START_CTA as START_CTA_DE,
+  START_HREF as START_HREF_DE,
+} from '../lib/angebot';
+import {
+  PILOT_CTA as PILOT_CTA_EN,
+  PILOT_HREF as PILOT_HREF_EN,
+  START_CTA as START_CTA_EN,
+  START_HREF as START_HREF_EN,
+} from '../lib/en/angebot';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'de' } = Astro.props;
+const isEn = lang === 'en';
+
+const title = 'Playground | konforme-ki.de';
+const description = isEn
+  ? 'Test the audit-trail gateway with recorded sample prompts — and see how the audit record is created alongside every response.'
+  : 'Testen Sie den Nachweis-Gateway anhand aufgezeichneter Beispielanfragen — und sehen Sie, wie die Prüfspur neben jeder Antwort entsteht.';
+
+const PILOT_CTA = isEn ? PILOT_CTA_EN : PILOT_CTA_DE;
+const PILOT_HREF = isEn ? PILOT_HREF_EN : PILOT_HREF_DE;
+const START_CTA = isEn ? START_CTA_EN : START_CTA_DE;
+const START_HREF = isEn ? START_HREF_EN : START_HREF_DE;
+---
+
+<Site title={title} description={description} lang={lang}>
+  <section class="py-14 sm:py-20 border-b border-line">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="marginalie mb-3">Playground</p>
+      {isEn ? (
+        <>
+          <h1 class="display display-l text-ink max-w-2xl">Watch how the audit trail is created.</h1>
+          <p class="mt-4 text-ink-soft max-w-2xl leading-relaxed">
+            Four recorded sample prompts, including the critical case: a request to a US model that
+            <strong class="font-semibold text-ink">fails instead of being redirected</strong>. Pillar 2 is
+            preselected — your request runs on DataFortress.cloud GmbH’s own infrastructure, with no external
+            subprocessor at all. Switch pillars above to see the difference in the record. No sign-up, no live inference.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 class="display display-l text-ink max-w-2xl">Sehen Sie zu, wie die Prüfspur entsteht.</h1>
+          <p class="mt-4 text-ink-soft max-w-2xl leading-relaxed">
+            Vier aufgezeichnete Beispielanfragen, darunter der Ernstfall: eine Anfrage an ein US-Modell, die
+            <strong class="font-semibold text-ink">fehlschlägt statt umgeleitet zu werden</strong>. Vorausgewählt ist
+            Säule 2 — Ihre Anfrage läuft auf eigener Infrastruktur der DataFortress.cloud GmbH, ganz ohne externen
+            Subprozessor. Schalten Sie oben um, um den Unterschied im Rekord zu sehen. Ohne Anmeldung, ohne Live-Inferenz.
+          </p>
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <Playground lang={lang} />
+
+      <div class="mt-10 grid sm:grid-cols-3 gap-6 text-sm">
+        {isEn ? (
+          <>
+            <div>
+              <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Why no live inference?</p>
+              <p class="mt-1.5 text-ink-soft leading-relaxed">This site is statically hosted and does not call a gateway. Once our access is live, you receive your own API key for real requests.</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Want real access?</p>
+              <p class="mt-1.5 text-ink-soft leading-relaxed">Access keys for Step 01 are currently issued manually.</p>
+              <a href={START_HREF} class="mt-1.5 inline-block text-accent font-semibold hover:underline" data-cta="playground-start">{START_CTA} →</a>
+            </div>
+            <div>
+              <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Your own model next?</p>
+              <p class="mt-1.5 text-ink-soft leading-relaxed">First as an OpenAI-compatible endpoint via <code class="font-mono text-xs bg-canvas-deep px-1.5 py-0.5">base_url</code>, then trained on your tasks in the pilot program.</p>
+              <a href={PILOT_HREF} class="mt-1.5 inline-block text-accent font-semibold hover:underline" data-cta="playground-pilot">{PILOT_CTA} →</a>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Warum keine Live-Inferenz?</p>
+              <p class="mt-1.5 text-ink-soft leading-relaxed">Diese Seite ist statisch gehostet und ruft keinen Gateway auf. Sobald unser Zugang live ist, erhalten Sie Ihren eigenen API-Schlüssel für echte Anfragen.</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Wollen Sie echten Zugang?</p>
+              <p class="mt-1.5 text-ink-soft leading-relaxed">Zugangsschlüssel für Schritt 01 werden aktuell manuell vergeben.</p>
+              <a href={START_HREF} class="mt-1.5 inline-block text-accent font-semibold hover:underline" data-cta="playground-start">{START_CTA} →</a>
+            </div>
+            <div>
+              <p class="font-display font-bold text-ink" style="font-variation-settings: 'wdth' 90;">Danach Ihr eigenes Modell?</p>
+              <p class="mt-1.5 text-ink-soft leading-relaxed">Erst als OpenAI-kompatibler Endpunkt über die <code class="font-mono text-xs bg-canvas-deep px-1.5 py-0.5">base_url</code>, danach im Pilotprogramm trainiert auf Ihren Aufgaben.</p>
+              <a href={PILOT_HREF} class="mt-1.5 inline-block text-accent font-semibold hover:underline" data-cta="playground-pilot">{PILOT_CTA} →</a>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</Site>

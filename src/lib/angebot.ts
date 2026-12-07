@@ -23,7 +23,7 @@
  *   Clouds“), keine konkreten Anbieternamen außer dem Markenhinweis zu MOTTO.
  * - „Nachweis“ ist ausschließlich ein Gattungsbegriff (der Nachweis), niemals
  *   ein Produkt- oder Firmenname. Keine Rechtsberatung im Einzelfall (RDG).
- * - Nur Deutsch, reine Daten ohne DOM-Zugriff.
+ * - Deutsche Fassung (reine Daten ohne DOM-Zugriff); englisches Pendant: src/lib/en/angebot.ts.
  */
 
 export const MOTTO = 'Aus Ihrer ChatGPT-Rechnung wird Ihre eigene KI.';

@@ -1,16 +1,38 @@
 ---
-interface Eintrag {
+import type { Locale } from '../i18n/routes';
+
+export interface Eintrag {
   datum: string;
   titel: string;
   beschreibung: string;
   aktiv?: boolean;
 }
 
+const DEFAULT_EINTRAEGE: Record<Locale, Eintrag[]> = {
+  de: [
+    { datum: '2. August 2024', titel: 'AI Act tritt in Kraft', beschreibung: 'Die Verordnung (EU) 2024/1689 tritt in Kraft. Zu diesem Zeitpunkt gelten noch keine inhaltlichen Pflichten.' },
+    { datum: '2. Februar 2025', titel: 'Verbote & KI-Kompetenz', beschreibung: 'Verbotene KI-Praktiken (Art. 5) und die Pflicht zur KI-Kompetenz (Art. 4) gelten ab diesem Datum.' },
+    { datum: '2. August 2025', titel: 'Pflichten für KI-Modelle mit allgemeinem Verwendungszweck', beschreibung: 'GPAI-Pflichten, Governance-Kapitel (VII) und Bußgeldrahmen treten in Kraft.' },
+    { datum: '2. August 2026', titel: 'Transparenzpflichten (Art. 50)', beschreibung: 'Kennzeichnungspflichten für KI-Interaktionen, Deepfakes und synthetische Inhalte gelten ab diesem Datum — unverändert durch das Digital Omnibus.', aktiv: true },
+    { datum: '2. Dezember 2027', titel: 'Hochrisiko-Pflichten, eigenständige Systeme (Anhang III)', beschreibung: 'Durch die Verordnung (EU) 2026/1744 („Digital Omnibus on AI", ABl. vom 24.7.2026) vom ursprünglichen Termin 2. August 2026 verschoben.' },
+    { datum: '2. August 2028', titel: 'Hochrisiko-Pflichten, eingebettete Systeme (Anhang I)', beschreibung: 'Für KI, die in bereits regulierte Produkte eingebettet ist — ebenfalls durch das Digital Omnibus verschoben.' },
+  ],
+  en: [
+    { datum: '2 August 2024', titel: 'AI Act enters into force', beschreibung: 'Regulation (EU) 2024/1689 enters into force. No substantive obligations apply at this point.' },
+    { datum: '2 February 2025', titel: 'Prohibitions & AI literacy', beschreibung: 'Prohibited AI practices (Art. 5) and the AI literacy obligation (Art. 4) apply from this date.' },
+    { datum: '2 August 2025', titel: 'Obligations for general-purpose AI models', beschreibung: 'GPAI obligations, the governance chapter (Chapter VII), and the penalty framework take effect.' },
+    { datum: '2 August 2026', titel: 'Transparency obligations (Art. 50)', beschreibung: 'Labelling obligations for AI interactions, deepfakes, and synthetic content apply from this date — unchanged by the Digital Omnibus.', aktiv: true },
+    { datum: '2 December 2027', titel: 'High-risk obligations, stand-alone systems (Annex III)', beschreibung: 'Postponed from the original 2 August 2026 date by Regulation (EU) 2026/1744 ("Digital Omnibus on AI", OJ of 24 July 2026).' },
+    { datum: '2 August 2028', titel: 'High-risk obligations, embedded systems (Annex I)', beschreibung: 'For AI embedded in already regulated products — also postponed by the Digital Omnibus.' },
+  ],
+};
+
 interface Props {
-  eintraege: Eintrag[];
+  eintraege?: Eintrag[];
+  lang?: Locale;
 }
 
-const { eintraege } = Astro.props;
+const { lang = 'de', eintraege = DEFAULT_EINTRAEGE[lang] } = Astro.props;
 ---
 
 <div class="relative pl-8 sm:pl-10">

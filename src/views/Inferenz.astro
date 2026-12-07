@@ -1,0 +1,469 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import SectionHeader from '@justinguese/astro-kit/SectionHeader.astro';
+import CompareBlock from '@justinguese/astro-kit/CompareBlock.astro';
+import ArticleGrid from '@justinguese/astro-kit/ArticleGrid.astro';
+import CtaBand from '@justinguese/astro-kit/CtaBand.astro';
+import ConversionTracking from '@justinguese/astro-kit/ConversionTracking.astro';
+import CodeTabs from '../components/CodeTabs.astro';
+import ZugangForm from '../components/ZugangForm.astro';
+import { apiUrl } from '../config/site';
+import { getUi } from '../i18n/ui';
+import { localeHref, type Locale } from '../i18n/routes';
+import * as deInferenz from '../lib/deutschlandInferenz';
+import * as enInferenz from '../lib/en/deutschlandInferenz';
+import * as deAngebot from '../lib/angebot';
+import * as enAngebot from '../lib/en/angebot';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'de' } = Astro.props;
+const ui = getUi(lang);
+const inf = lang === 'en' ? enInferenz : deInferenz;
+const ang = lang === 'en' ? enAngebot : deAngebot;
+
+const title =
+  lang === 'en'
+    ? 'Germany Inference — Step 1 + 3: where your model runs | konforme-ki.de'
+    : 'Deutschland-Inferenz — Schritt 1 + 3: wo Ihr Modell läuft | konforme-ki.de';
+const description =
+  lang === 'en'
+    ? 'Qwen3.8-27B (FP8) in Nuremberg — Step 1 & 3: OpenAI-compatible API, no US fallback, 0-day retention. Your own model runs here later too.'
+    : 'Qwen3.8-27B (FP8) in Nürnberg — Schritt 1 & 3: OpenAI-kompatible API, kein US-Fallback, 0-Tage-Speicherung. Hier läuft später auch Ihr eigenes Modell.';
+
+const enDocMeta: Record<string, { title: string; description: string; stand: string }> = {
+  avv: {
+    title: 'Data Processing Agreement (DPA, Art. 28 GDPR) (German)',
+    description: 'Template DPA between you as controller and DataFortress.cloud GmbH as processor.',
+    stand: 'August 6, 2026',
+  },
+  tom: {
+    title: 'Technical and Organizational Measures (TOM, Art. 32 GDPR) (German)',
+    description: 'Security measures of the gateway platform, structured by GDPR protection goals.',
+    stand: 'August 6, 2026',
+  },
+  subprozessoren: {
+    title: 'Subprocessor List (German)',
+    description: 'All subprocessors used with locations, including change notification procedures.',
+    stand: 'August 6, 2026',
+  },
+  '203-zusatzvereinbarung': {
+    title: 'Section 203 StGB Secrecy Addendum (German)',
+    description:
+      'Binds DataFortress.cloud GmbH to statutory secrecy as an assisting party — in text form, with statutory instruction. Applies to Germany Inference.',
+    stand: 'September 15, 2026',
+  },
+  'vvt-muster': {
+    title: 'Sample Art. 30 GDPR ROPA Entry (German)',
+    description:
+      'A fillable template for adding AI-assisted text processing to your Record of Processing Activities.',
+    stand: 'August 6, 2026',
+  },
+};
+
+const dokumente = (await getCollection('unterlagen')).sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
+const nachweise = [
+  ...dokumente.map((doc) => {
+    const enDoc = enDocMeta[doc.id];
+    return {
+      href: `/unterlagen/${doc.id}`,
+      title: lang === 'en' ? (enDoc?.title ?? `${doc.data.title} (German)`) : doc.data.title,
+      description: lang === 'en' ? (enDoc?.description ?? doc.data.kurz) : doc.data.kurz,
+      meta: lang === 'en' ? `${doc.data.version} · As of ${enDoc?.stand ?? doc.data.stand}` : `${doc.data.version} · Stand: ${doc.data.stand}`,
+      cta: ui.common.view,
+    };
+  }),
+  {
+    href: '/impressum',
+    title: lang === 'en' ? 'Imprint (German)' : 'Impressum',
+    description: lang === 'en' ? 'Provider identification pursuant to Section 5 DDG (German law).' : 'Anbieterkennzeichnung nach § 5 DDG.',
+    meta: 'DataFortress.cloud GmbH',
+    cta: ui.common.view,
+  },
+  {
+    href: '/datenschutz',
+    title: lang === 'en' ? 'Privacy Policy (German)' : 'Datenschutzerklärung',
+    description:
+      lang === 'en'
+        ? 'How we process personal data on this website and during inference.'
+        : 'Wie wir personenbezogene Daten auf dieser Website und im Rahmen der Inferenz verarbeiten.',
+    meta: 'DataFortress.cloud GmbH',
+    cta: ui.common.view,
+  },
+];
+
+// Über `apiUrl()`, nicht hart verdrahtet: genau diese Zeile hatte den alten
+// Hostnamen konserviert, während `site.ts` bereits umgezogen war.
+const curl = `curl ${apiUrl('/v1/chat/completions')} \\
+  -H "Authorization: Bearer $NACHWEIS_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model": "qwen3.8-27b", "messages": [{"role": "user", "content": "..."}]}'`;
+
+const copy =
+  lang === 'en'
+    ? {
+        heroEyebrow: 'Step 1 + 3: where your model runs · hosted in Germany',
+        heroTitle: 'Qwen3.8-27B (FP8), hosted in Nuremberg. Operated by DataFortress.cloud GmbH.',
+        heroLead:
+          'No retention of your prompts or responses. No training on your data without explicit opt-in. No fallback outside the EU — if the endpoint is unreachable, you get an HTTP 503, never a silent redirect into another legal jurisdiction. The model is under the Apache-2.0 license: no vendor lock-in, no surprise terms of service down the line.',
+        heroCtaPrimary: 'Test for free',
+        heroCtaSecondary: 'Documents for your DPO',
+        heroNote: '5M tokens/month · no payment method required',
+        compareCaption:
+          'Comparison: operator headquarters and GDPR-relevant properties versus the standard API offerings of OpenAI, Anthropic, Google, and Azure OpenAI',
+        compareRowHeader: 'Provider',
+        compareFootnote:
+          "Based on each provider's public standard API offerings as of August 25, 2026 — separate enterprise or regional programs are not reflected.",
+        whatYouGetTitle: 'What you get',
+        whatYouGet: [
+          'Qwen3.8-27B (FP8) under the Apache-2.0 license — no vendor lock-in, no surprise terms of service later on.',
+          'OpenAI-compatible API — switching is a base URL change, not a rewrite of your integration.',
+          'Context window: 131,072 tokens as actually served — not the 262k/1M cited in the architecture spec sheet.',
+          'Quantization stated openly: FP8, virtually lossless compared to BF16.',
+          'Tool calling, structured outputs, JSON mode, vision (image and video).',
+          'German and 200+ further languages — important when your users test in German first.',
+          'Multi-tenant on our own hardware, never shared with a third-party provider — a reserved, dedicated GPU is optionally available on the "Dedicated" plan.',
+        ],
+        docsEyebrow: 'Compliance Documentation',
+        docsTitle: 'Every document upfront — no email required.',
+        docsLead:
+          'The documents your data protection officer would ask for anyway are ready here. No form, no sign-up — your DPO can review them before anyone speaks with you. All legal templates are provided in German.',
+        whatWeDontDoTitle: "What we don't do",
+        whatWeDontDo: [
+          'No storage of prompts or responses — only token count, timestamp, and request ID are logged (except with explicit opt-in approval in the pilot program for your own model).',
+          'No training on your data without explicit opt-in approval.',
+          'No US fallback — if the endpoint is unreachable, you receive an HTTP 503, never a silent redirect.',
+          'No third-party analytics or error trackers with access to request contents.',
+          'No transfer to subprocessors outside the EU/EEA.',
+        ],
+        regTitle: 'Regulatory Context',
+        regP2:
+          'The logging obligations under Art. 12 of the EU AI Act can be covered via the hash-chained audit trail of our German gateway — from the very first call, whether you use the hosted model directly or route existing AI calls through the endpoint.',
+        regP3:
+          'Your exact role in the AI value chain under the EU AI Act (provider or deployer) depends on your specific use case. We review this together with you during onboarding — a blanket classification here would not be responsible.',
+        priceEyebrow: 'Pricing',
+        priceTitle: 'Included quota, then overage — never cut off without warning.',
+        thPlan: 'Plan',
+        thPrice: 'Price',
+        thIncluded: 'Included',
+        thOverage: 'Overage',
+        priceFootnote:
+          'Prices excl. statutory VAT · cancel monthly · billed monthly. The Test plan throttles once the quota is reached rather than billing automatically.',
+        devEyebrow: 'For Developers',
+        devTitle: 'Drop-in — swap the base URL, done.',
+        devP1:
+          'API access is issued after approval during onboarding — currently no self-service sign-up. Rate limits depend on the plan and are agreed during onboarding.',
+        statusTitle: 'Where things stand today',
+        statusIntro:
+          "This is our current deployment state, not a roadmap slide. What is missing is missing because it hasn't been needed yet — not because it isn't possible.",
+        statusList: [
+          'Currently one region, one GPU. Multi-AZ redundancy is not a technical hurdle, just a matter of utilization — the second instance comes as soon as the first justifies it.',
+          'Currently one model, Qwen3.8-27B — not a frontier model: for complex, multi-step agentic or coding tasks it trails large proprietary models. For summarizing, extracting, classifying, and structuring specialist texts it already works today; larger or additional models are a matter of demand, not feasibility.',
+          'Onboarding is currently manual and monthly volume is capped. Self-service sign-up and higher quotas will follow as utilization grows.',
+        ],
+        pilotEyebrow: 'Step 02 & 03 · Pilot program',
+        pilotTitle: 'Your own model runs here later too',
+        pilotLead:
+          'With Germany Inference, you start Step 01 directly compliant on German hardware. When we train a small, open model in the EU in the pilot program from your tasks, data, and approved examples (opt-in) and the evaluation on your own test cases passes, it runs on this exact infrastructure — or you download the weights and run it yourself.',
+        pilotNote: 'Pilot project · on request',
+        zugangEyebrow: 'Test for free',
+        zugangTitle: 'Request an access key.',
+        zugangLead:
+          '5M tokens per month, no credit card, no sales call. Access key by email, within 24 hours on business days.',
+        zugangSubmit: 'Test for free',
+        bandTitle: 'See whether Germany Inference fits your setup.',
+        bandBody:
+          'No payment method required for the Test plan — and for Compliance or a dedicated GPU, a brief call settles more than any page.',
+        bandCta: 'Test for free',
+        bandSecondary: 'View documents',
+        conversionLabel: 'Germany Inference Access',
+      }
+    : {
+        heroEyebrow: 'Schritt 1 + 3: wo Ihr Modell läuft · in Deutschland gehostet',
+        heroTitle: 'Qwen3.8-27B (FP8), gehostet in Nürnberg. Betrieben von der DataFortress.cloud GmbH.',
+        heroLead:
+          'Keine Speicherung Ihrer Prompts oder Antworten. Kein Training auf Ihren Daten ohne ausdrückliches Opt-in. Kein Fallback außerhalb der EU — ist der Endpunkt nicht erreichbar, bekommen Sie einen HTTP 503, keine stille Umleitung in ein anderes Rechtssystem. Das Modell steht unter Apache-2.0-Lizenz: kein Vendor-Lock-in, keine überraschenden Nutzungsbedingungen im Nachhinein.',
+        heroCtaPrimary: 'Kostenlos testen',
+        heroCtaSecondary: 'Unterlagen für Ihren DSB',
+        heroNote: '5 Mio. Token/Monat · kein Zahlungsmittel nötig',
+        compareCaption:
+          'Vergleich: Betreiber-Sitz und DSGVO-relevante Eigenschaften gegenüber den Standard-API-Angeboten von OpenAI, Anthropic, Google und Azure OpenAI',
+        compareRowHeader: 'Anbieter',
+        compareFootnote:
+          'Bezogen auf die öffentlichen Standard-API-Angebote der jeweiligen Anbieter, Stand 25. August 2026 — abweichende Enterprise-/Regionalprogramme im Einzelfall nicht berücksichtigt.',
+        whatYouGetTitle: 'Was Sie bekommen',
+        whatYouGet: [
+          'Qwen3.8-27B (FP8) unter Apache-2.0-Lizenz — kein Vendor-Lock-in, keine überraschenden Nutzungsbedingungen im Nachhinein.',
+          'OpenAI-kompatible API — die Umstellung ist ein Austausch der Basis-URL, kein Rewrite Ihrer Integration.',
+          'Kontextfenster: 131.072 Token, wie tatsächlich ausgeliefert — nicht die 262k/1M, die das Modellblatt für die Architektur nennt.',
+          'Quantisierung offen benannt: FP8, nahezu verlustfrei gegenüber BF16.',
+          'Tool Calling, Structured Outputs, JSON Mode, Vision (Bild und Video).',
+          'Deutsch und 200+ weitere Sprachen — relevant, weil Ihre Anwender zuerst auf Deutsch testen.',
+          'Multi-Tenant auf eigener Hardware, nie geteilt mit einem fremden Anbieter — eine reservierte, dedizierte GPU ist im Tarif „Dediziert" optional buchbar.',
+        ],
+        docsEyebrow: 'Compliance-Nachweise',
+        docsTitle: 'Jedes Dokument vorab — ohne E-Mail-Pflicht.',
+        docsLead:
+          'Die Unterlagen, die Ihr Datenschutzbeauftragter ohnehin anfordern würde, stehen hier zum Download. Kein Formular, keine Anmeldung — Ihr DSB soll das prüfen können, bevor irgendjemand mit Ihnen spricht.',
+        whatWeDontDoTitle: 'Was wir nicht tun',
+        whatWeDontDo: [
+          'Keine Speicherung von Prompts oder Antworten — gespeichert werden ausschließlich Token-Anzahl, Zeitstempel und Anfrage-ID (außer bei ausdrücklicher Opt-in-Freigabe im Pilotprogramm für Ihr eigenes Modell).',
+          'Kein Training auf Ihren Daten ohne ausdrückliche Opt-in-Freigabe.',
+          'Kein US-Fallback — ist der Endpunkt nicht erreichbar, erhalten Sie einen HTTP 503, keine stille Umleitung.',
+          'Keine Drittanbieter-Analytics oder Error-Tracker mit Zugriff auf Anfrageinhalte.',
+          'Keine Weitergabe an Subunternehmer außerhalb der EU/des EWR.',
+        ],
+        regTitle: 'Regulatorischer Kontext',
+        regP2:
+          'Die Protokollierungspflichten aus Art. 12 AI Act lassen sich über die hash-verkettete Prüfspur unseres deutschen Gateways abdecken — vom ersten Aufruf an, unabhängig davon, ob Sie direkt das gehostete Modell oder bestehende KI-Aufrufe über den Endpunkt führen.',
+        regP3:
+          'Ihre genaue Rolle in der KI-Wertschöpfungskette nach AI Act (Anbieter oder Betreiber) hängt von Ihrem konkreten Einsatzfall ab. Das prüfen wir im Onboarding gemeinsam mit Ihnen — eine pauschale Einordnung an dieser Stelle wäre nicht seriös.',
+        priceEyebrow: 'Preis',
+        priceTitle: 'Enthaltenes Kontingent, dann Überschreitung — nie Kappung ohne Vorwarnung.',
+        thPlan: 'Tarif',
+        thPrice: 'Preis',
+        thIncluded: 'Enthalten',
+        thOverage: 'Überschreitung',
+        priceFootnote:
+          'Preise zzgl. gesetzlicher USt. · monatlich kündbar · Abrechnung monatlich. Der Test-Tarif drosselt bei Erreichen des Kontingents statt automatisch abzurechnen.',
+        devEyebrow: 'Für Entwickler',
+        devTitle: 'Drop-in — Basis-URL austauschen, fertig.',
+        devP1:
+          'API-Zugang wird nach Freigabe im Onboarding ausgegeben — derzeit kein Self-Service-Signup. Rate-Limits sind tarifabhängig und werden beim Onboarding festgelegt.',
+        statusTitle: 'Stand heute',
+        statusIntro:
+          'Das hier ist der aktuelle Ausbaustand, kein Zielbild. Was fehlt, fehlt, weil es noch nicht gebraucht wurde — nicht, weil es nicht ginge.',
+        statusList: [
+          'Aktuell eine Region, eine GPU. Multi-AZ-Redundanz ist keine technische Hürde, sondern eine Frage der Auslastung — die zweite Instanz kommt, sobald die erste sie rechtfertigt.',
+          'Aktuell ein Modell, Qwen3.8-27B — kein Frontier-Modell: bei komplexen, mehrstufigen Agenten- oder Coding-Aufgaben liegt es hinter großen proprietären Modellen zurück. Für Zusammenfassung, Extraktion, Klassifikation und Strukturierung von Fachtexten reicht es schon heute; größere oder zusätzliche Modelle sind eine Frage der Nachfrage, nicht der Machbarkeit.',
+          'Onboarding heute noch manuell, monatliches Volumen gedeckelt. Self-Service-Signup und höhere Kontingente folgen mit wachsender Auslastung.',
+        ],
+        pilotEyebrow: 'Schritt 02 & 03 · Pilotprogramm',
+        pilotTitle: 'Hier läuft später auch Ihr eigenes Modell',
+        pilotLead:
+          'Mit Deutschland-Inferenz starten Sie in Schritt 01 direkt konform auf deutscher Hardware. Wenn wir im Pilotprogramm aus Ihren Aufgaben, Daten und freigegebenen Beispielen (Opt-in) ein kleines, offenes Modell in der EU trainieren und die Auswertung auf Ihren eigenen Testfällen stimmt, läuft es auf genau dieser Infrastruktur — oder Sie laden die Gewichte herunter und betreiben es selbst.',
+        pilotNote: 'Pilotprojekt · auf Anfrage',
+        zugangEyebrow: 'Kostenlos testen',
+        zugangTitle: 'Zugangsschlüssel sichern.',
+        zugangLead:
+          '5 Mio. Token pro Monat, keine Kreditkarte, kein Verkaufsgespräch. Zugangsschlüssel per E-Mail, werktags binnen 24 Stunden.',
+        zugangSubmit: 'Kostenlos testen',
+        bandTitle: 'Prüfen, ob Deutschland-Inferenz für Sie infrage kommt.',
+        bandBody:
+          'Kein Zahlungsmittel für den Test-Tarif nötig — und für Compliance oder eine dedizierte GPU klärt ein kurzes Gespräch mehr als jede Seite.',
+        bandCta: 'Kostenlos testen',
+        bandSecondary: 'Unterlagen ansehen',
+        conversionLabel: 'Deutschland-Inferenz Vereinbarung',
+      };
+---
+
+<Site lang={lang} title={title} description={description}>
+  <section class="py-14 sm:py-20 border-b border-line">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        as="h1"
+        eyebrow={copy.heroEyebrow}
+        title={copy.heroTitle}
+        lead={copy.heroLead}
+        size="lg"
+      />
+
+      <!-- Anker auf das Formular derselben Seite, nicht auf /kontakt: der
+           Absprung dorthin war der teuerste Schritt im Trichter — bezahlte
+           Klicks landeten auf einer Seite, die erst noch weiterverwies. -->
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a href="#zugang" class="knopf knopf-accent" data-cta="de-inferenz-hero-zugang">{copy.heroCtaPrimary}</a>
+        <a href="#nachweise" class="knopf knopf-linie" data-cta="de-inferenz-hero-nachweise">{copy.heroCtaSecondary}</a>
+        <span class="font-mono text-xs text-ink-faint">{copy.heroNote}</span>
+      </div>
+
+      <div class="mt-10">
+        <CompareBlock
+          caption={copy.compareCaption}
+          rowHeader={copy.compareRowHeader}
+          columns={inf.INFERENZ_VERGLEICH_SPALTEN}
+          rows={inf.INFERENZ_VERGLEICH_ZEILEN}
+          footnote={copy.compareFootnote}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 article-body">
+      <h2>{copy.whatYouGetTitle}</h2>
+      <ul>
+        {copy.whatYouGet.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="nachweise" class="py-16 sm:py-20 border-b border-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow={copy.docsEyebrow}
+        title={copy.docsTitle}
+        lead={copy.docsLead}
+        size="md"
+        class="mb-8"
+      />
+      <ArticleGrid columns={3} items={nachweise} />
+      <p class="mt-6 text-sm text-ink-soft">
+        {lang === 'en' ? (
+          <>
+            Retention and deletion are governed in our <a href="/unterlagen/tom" class="text-accent hover:underline">TOM, Section 5 (German)</a>: 0 days for prompt contents, no training on customer data. The subprocessor for our own hardware is named in the <a href="/unterlagen/subprozessoren" class="text-accent hover:underline">subprocessor list (German)</a>.
+          </>
+        ) : (
+          <>
+            Aufbewahrung und Löschung sind in den <a href="/unterlagen/tom" class="text-accent hover:underline">TOM, Abschnitt 5</a> geregelt: 0 Tage für Prompt-Inhalte, kein Training auf Kundendaten. Der Subprozessor für die eigene Hardware ist in der <a href="/unterlagen/subprozessoren" class="text-accent hover:underline">Subprozessorenliste</a> namentlich benannt.
+          </>
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 article-body">
+      <h2>{copy.whatWeDontDoTitle}</h2>
+      <ul>
+        {copy.whatWeDontDo.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 article-body">
+      <h2>{copy.regTitle}</h2>
+      <p>
+        {lang === 'en' ? (
+          <>
+            For statutory secrecy professions under German law (law firms, medical practices, notaries), the relevant legal basis is Section 203(3) of the German Criminal Code (StGB): disclosure to "assisting parties" bound to secrecy is permitted. German professional regulations — such as Section 43e BRAO or Section 62a StBerG — require a contract in text form with instruction on criminal liability. The <a href="/unterlagen/203-zusatzvereinbarung">Section 203 addendum (German)</a> is included in the Compliance plan and applies exclusively to processing on our own German hardware — see our <a href={localeHref('/eu-ki-recht', lang)}>EU AI law overview</a> for details.
+          </>
+        ) : (
+          <>
+            Für Berufsgeheimnisträger (Kanzleien, Praxen, Notariate) ist die relevante Rechtsgrundlage § 203 Abs. 3 StGB: die Weitergabe an zur Verschwiegenheit verpflichtete „mitwirkende Personen" ist zulässig. Das Berufsrecht — etwa § 43e BRAO oder § 62a StBerG — verlangt dafür einen Vertrag in Textform mit Belehrung über die strafrechtlichen Folgen. Die <a href="/unterlagen/203-zusatzvereinbarung">§203-Zusatzvereinbarung</a> gehört zum Compliance-Tarif dazu und gilt ausschließlich für Verarbeitung auf unserer eigenen deutschen Hardware — Details im <a href="/eu-ki-recht">EU-KI-Recht-Überblick</a>.
+          </>
+        )}
+      </p>
+      <p>{copy.regP2}</p>
+      <p>{copy.regP3}</p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader eyebrow={copy.priceEyebrow} title={copy.priceTitle} size="md" class="mb-8" />
+
+      <div class="border border-line bg-surface overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="border-b border-line">
+              <th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-ink-faint">{copy.thPlan}</th>
+              <th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-ink-faint">{copy.thPrice}</th>
+              <th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-ink-faint">{copy.thIncluded}</th>
+              <th class="px-4 py-3 font-mono text-xs uppercase tracking-wider text-ink-faint">{copy.thOverage}</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {inf.INFERENZ_TARIFE.map((tarif) => (
+              <tr class:list={['border-b border-line last:border-b-0', tarif.hervorgehoben && 'bg-canvas-deep']}>
+                <td class="px-4 py-4 font-semibold text-ink">{tarif.name}</td>
+                <td class="px-4 py-4 text-ink"><span class="font-semibold">{tarif.preis}</span> <span class="text-ink-faint text-xs">{tarif.einheit}</span></td>
+                <td class="px-4 py-4 text-ink-soft">{tarif.enthalten}</td>
+                <td class="px-4 py-4 text-ink-soft">{tarif.ueberschreitung}</td>
+                <td class="px-4 py-4 text-right">
+                  <a
+                    href={inf.inferenzHref(tarif.tarifId)}
+                    class:list={['knopf !py-2 !px-3.5 !text-xs whitespace-nowrap', tarif.hervorgehoben ? 'knopf-accent' : 'knopf-linie']}
+                    data-cta={`de-inferenz-${tarif.tarifId}`}
+                  >{tarif.ctaLabel}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 font-mono text-xs text-ink-faint">{copy.priceFootnote}</p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader eyebrow={copy.devEyebrow} title={copy.devTitle} size="md" class="mb-6" />
+      <CodeTabs tabs={[{ label: 'curl', code: curl }]} lang={lang} />
+      <p class="mt-4 text-sm text-ink-soft">{copy.devP1}</p>
+      <p class="mt-2 text-sm text-ink-soft">
+        {lang === 'en' ? (
+          <>
+            Without your own API key: take a look at the <a href={localeHref('/playground', lang)} class="text-accent hover:underline">Playground</a> — recorded responses, with the exact same audit-trail record alongside every request.
+          </>
+        ) : (
+          <>
+            Ohne eigenen API-Schlüssel: sehen Sie sich den <a href="/playground" class="text-accent hover:underline">Playground</a> an — aufgezeichnete Antworten, aber derselbe Nachweis-Rekord neben jeder Anfrage.
+          </>
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 article-body">
+      <h2>{copy.statusTitle}</h2>
+      <p>{copy.statusIntro}</p>
+      <ul>
+        {copy.statusList.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow={copy.pilotEyebrow}
+        title={copy.pilotTitle}
+        lead={copy.pilotLead}
+        size="md"
+      />
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <a href={ang.PILOT_HREF} class="knopf knopf-accent" data-cta="de-inferenz-pilot">{ang.PILOT_CTA}</a>
+        <span class="font-mono text-xs text-ink-faint">{copy.pilotNote}</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zugang" class="py-16 sm:py-20 border-b border-line">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow={copy.zugangEyebrow}
+        title={copy.zugangTitle}
+        lead={copy.zugangLead}
+        size="lg"
+        align="center"
+      />
+      <div class="mt-8">
+        <ZugangForm lang={lang} zielPfad={localeHref('/deutschland-inferenz', lang)} absendenLabel={copy.zugangSubmit} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title={copy.bandTitle}
+    body={copy.bandBody}
+    cta={{ label: copy.bandCta, href: '#zugang', track: 'de-inferenz-abschluss' }}
+    secondary={{ label: copy.bandSecondary, href: localeHref('/unterlagen', lang), track: 'de-inferenz-unterlagen' }}
+  />
+
+  <ConversionTracking states={[
+    { flag: 'zugang_gesendet', revealId: 'zugang-gesendet', event: 'zugang', label: copy.conversionLabel },
+  ]} />
+</Site>

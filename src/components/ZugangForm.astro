@@ -10,7 +10,10 @@
 import TrackingFields from '@justinguese/astro-kit/TrackingFields.astro';
 import { formAction } from '@justinguese/astro-kit/lib/site';
 import { site } from '../config/site';
-import { LEITER, ANKER, NUTZUNGSMODELLE } from '../lib/preise';
+import { getUi } from '../i18n/ui';
+import { localeHref, type Locale } from '../i18n/routes';
+import * as preiseDe from '../lib/preise';
+import * as preiseEn from '../lib/en/preise';
 
 interface Props {
   /**
@@ -20,10 +23,19 @@ interface Props {
    */
   zielPfad?: string;
   absendenLabel?: string;
+  lang?: Locale;
 }
 
-const { zielPfad = '/', absendenLabel = 'Zugangsschlüssel sichern' } = Astro.props;
+const {
+  lang = 'de',
+  zielPfad = localeHref('/', lang),
+  absendenLabel: absendenLabelProp,
+} = Astro.props;
+
+const ui = getUi(lang);
+const absendenLabel = absendenLabelProp ?? ui.forms.requestKeySubmit;
 const nextBasis = `${zielPfad}?zugang_gesendet=1#zugang`;
+const preise = lang === 'en' ? preiseEn : preiseDe;
 
 /**
  * Klartext-Namen für jede `tarifId`, damit in der Einsendung nicht nur ein
@@ -31,13 +43,81 @@ const nextBasis = `${zielPfad}?zugang_gesendet=1#zugang`;
  * automatisch auf, ohne zweite Liste.
  */
 const tarifNamen = Object.fromEntries(
-  [...LEITER, ANKER, ...NUTZUNGSMODELLE].map((t) => [t.tarifId, `${t.name} (${t.preis} ${t.einheit})`]),
+  [...preise.LEITER, preise.ANKER, ...preise.NUTZUNGSMODELLE].map((t) => [t.tarifId, `${t.name} (${t.preis} ${t.einheit})`]),
 );
+
+const absendenTexte =
+  lang === 'en'
+    ? {
+        dossier: 'Order dossier',
+        onboarding: 'Request feasibility check',
+      }
+    : {
+        dossier: 'Dossier kostenpflichtig bestellen',
+        onboarding: 'Machbarkeits-Check anfragen',
+      };
+
+const kopie =
+  lang === 'en'
+    ? {
+        sentBody:
+          'Thank you! Your request has been received. You will receive your access key by email, usually within 24 hours on business days.',
+        industries: {
+          unternehmen: 'Company (no statutory secrecy obligation)',
+          steuerberatung: 'Tax advisory',
+          rechtsanwaltschaft: 'Law firm',
+          arztpraxis: 'Medical / dental practice',
+          notariat: 'Notary office',
+          psychotherapie: 'Psychotherapy',
+          pflegedienst: 'Care service',
+          sonstige: 'Other statutory secrecy professions',
+        },
+        volumes: {
+          'unter-1000': 'under 1,000 requests',
+          '1000-10000': '1,000–10,000 requests',
+          'ueber-10000': 'over 10,000 requests',
+          'weiss-nicht': 'not sure yet',
+        },
+        aiUsage: {
+          keine: 'None yet',
+          'chatgpt-privat': 'ChatGPT / personal, unregulated',
+          'azure-openai': 'Azure OpenAI or similar (with DPA)',
+          'anderer-eu-anbieter': 'Other EU provider',
+        },
+        noteLead: 'Access key by email, within 24 hours on business days. ',
+      }
+    : {
+        sentBody:
+          'Danke! Ihre Anfrage ist angekommen. Sie erhalten Ihren Zugangsschlüssel per E-Mail, in der Regel werktags binnen 24 Stunden.',
+        industries: {
+          unternehmen: 'Unternehmen (kein Berufsgeheimnisträger)',
+          steuerberatung: 'Steuerberatung',
+          rechtsanwaltschaft: 'Rechtsanwaltschaft',
+          arztpraxis: 'Arzt- / Zahnarztpraxis',
+          notariat: 'Notariat',
+          psychotherapie: 'Psychotherapie',
+          pflegedienst: 'Pflegedienst',
+          sonstige: 'Sonstige Berufsgeheimnisträger',
+        },
+        volumes: {
+          'unter-1000': 'unter 1.000 Anfragen',
+          '1000-10000': '1.000–10.000 Anfragen',
+          'ueber-10000': 'über 10.000 Anfragen',
+          'weiss-nicht': 'weiß ich noch nicht',
+        },
+        aiUsage: {
+          keine: 'Noch keine',
+          'chatgpt-privat': 'ChatGPT / privat, ungeregelt',
+          'azure-openai': 'Azure OpenAI o. ä. (mit AVV)',
+          'anderer-eu-anbieter': 'Anderer EU-Anbieter',
+        },
+        noteLead: 'Zugangsschlüssel per E-Mail, werktags binnen 24 Stunden. ',
+      };
 ---
 
 <div id="zugang-gesendet" class="hidden border border-accent bg-accent-pale text-ink p-6 text-sm">
-  <span class="marke marke-accent mb-3">Angekommen</span>
-  <p class="mt-2">Danke! Ihre Anfrage ist angekommen. Sie erhalten Ihren Zugangsschlüssel per E-Mail, in der Regel werktags binnen 24 Stunden.</p>
+  <span class="marke marke-accent mb-3">{ui.common.received}</span>
+  <p class="mt-2">{kopie.sentBody}</p>
 </div>
 
 <form
@@ -48,6 +128,7 @@ const tarifNamen = Object.fromEntries(
 >
   <input type="hidden" name="form" value="zugang" />
   <input type="hidden" name="_next" id="zugang-next" value={nextBasis} />
+  {lang === 'en' && <input type="hidden" name="sprache" value="en" />}
   <TrackingFields variant="zugang" />
 
   <!--
@@ -63,65 +144,65 @@ const tarifNamen = Object.fromEntries(
     class="hidden items-center justify-between gap-3 flex-wrap border border-accent bg-accent-pale px-4 py-3"
   >
     <p class="text-sm text-ink">
-      Ihr Interesse: <strong class="font-semibold" id="zugang-tarif-label"></strong>
+      {ui.forms.yourSelection} <strong class="font-semibold" id="zugang-tarif-label"></strong>
     </p>
     <button type="button" id="zugang-tarif-loeschen" class="font-mono text-xs text-accent underline hover:no-underline">
-      ändern
+      {ui.forms.change}
     </button>
   </div>
 
   <div class="grid sm:grid-cols-2 gap-5">
     <div>
-      <label for="zugang-email" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">E-Mail</label>
+      <label for="zugang-email" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">{ui.forms.emailLabel}</label>
       <input
         id="zugang-email" name="email" type="email" required autocomplete="email"
         class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink placeholder-ink-faint focus:outline-none focus:border-accent"
-        placeholder="sie@unternehmen.de"
+        placeholder={ui.forms.emailPlaceholder}
       />
     </div>
     <div>
-      <label for="zugang-firma" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Unternehmen</label>
+      <label for="zugang-firma" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">{ui.forms.companyLabel}</label>
       <input
         id="zugang-firma" name="firma" type="text" required autocomplete="organization"
         class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink placeholder-ink-faint focus:outline-none focus:border-accent"
-        placeholder="Name Ihres Unternehmens"
+        placeholder={ui.forms.companyPlaceholder}
       />
     </div>
   </div>
 
   <div class="grid sm:grid-cols-2 gap-5">
     <div>
-      <label for="berufsgruppe" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Branche / Berufsgruppe</label>
+      <label for="berufsgruppe" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">{ui.forms.industryLabel}</label>
       <select id="berufsgruppe" name="berufsgruppe" required class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink focus:outline-none focus:border-accent">
-        <option value="">Bitte wählen</option>
-        <option value="unternehmen">Unternehmen (kein Berufsgeheimnisträger)</option>
-        <option value="steuerberatung">Steuerberatung</option>
-        <option value="rechtsanwaltschaft">Rechtsanwaltschaft</option>
-        <option value="arztpraxis">Arzt- / Zahnarztpraxis</option>
-        <option value="notariat">Notariat</option>
-        <option value="psychotherapie">Psychotherapie</option>
-        <option value="pflegedienst">Pflegedienst</option>
-        <option value="sonstige">Sonstige Berufsgeheimnisträger</option>
+        <option value="">{ui.common.pleaseSelect}</option>
+        <option value="unternehmen">{kopie.industries.unternehmen}</option>
+        <option value="steuerberatung">{kopie.industries.steuerberatung}</option>
+        <option value="rechtsanwaltschaft">{kopie.industries.rechtsanwaltschaft}</option>
+        <option value="arztpraxis">{kopie.industries.arztpraxis}</option>
+        <option value="notariat">{kopie.industries.notariat}</option>
+        <option value="psychotherapie">{kopie.industries.psychotherapie}</option>
+        <option value="pflegedienst">{kopie.industries.pflegedienst}</option>
+        <option value="sonstige">{kopie.industries.sonstige}</option>
       </select>
     </div>
     <div>
-      <label for="volumen" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Anfragevolumen / Monat</label>
+      <label for="volumen" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">{ui.forms.volumeLabel}</label>
       <select id="volumen" name="anfragevolumen" class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink focus:outline-none focus:border-accent">
-        <option value="unter-1000">unter 1.000 Anfragen</option>
-        <option value="1000-10000">1.000–10.000 Anfragen</option>
-        <option value="ueber-10000">über 10.000 Anfragen</option>
-        <option value="weiss-nicht">weiß ich noch nicht</option>
+        <option value="unter-1000">{kopie.volumes['unter-1000']}</option>
+        <option value="1000-10000">{kopie.volumes['1000-10000']}</option>
+        <option value="ueber-10000">{kopie.volumes['ueber-10000']}</option>
+        <option value="weiss-nicht">{kopie.volumes['weiss-nicht']}</option>
       </select>
     </div>
   </div>
 
   <div>
-    <label for="ki-nutzung" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">Bestehende KI-Nutzung</label>
+    <label for="ki-nutzung" class="block font-mono text-xs uppercase tracking-wider text-ink-faint mb-1.5">{ui.forms.existingAiLabel}</label>
     <select id="ki-nutzung" name="ki_nutzung" class="w-full border border-line bg-canvas px-4 py-3 text-base text-ink focus:outline-none focus:border-accent">
-      <option value="keine">Noch keine</option>
-      <option value="chatgpt-privat">ChatGPT / privat, ungeregelt</option>
-      <option value="azure-openai">Azure OpenAI o. ä. (mit AVV)</option>
-      <option value="anderer-eu-anbieter">Anderer EU-Anbieter</option>
+      <option value="keine">{kopie.aiUsage.keine}</option>
+      <option value="chatgpt-privat">{kopie.aiUsage['chatgpt-privat']}</option>
+      <option value="azure-openai">{kopie.aiUsage['azure-openai']}</option>
+      <option value="anderer-eu-anbieter">{kopie.aiUsage['anderer-eu-anbieter']}</option>
     </select>
   </div>
 
@@ -131,11 +212,11 @@ const tarifNamen = Object.fromEntries(
   </button>
 
   <p class="font-mono text-xs text-ink-faint text-center">
-    Zugangsschlüssel per E-Mail, werktags binnen 24 Stunden. Mit dem Absenden stimmen Sie unserer <a href="/datenschutz" class="underline hover:text-ink">Datenschutzerklärung</a> zu.
+    {kopie.noteLead}{ui.forms.privacyConsentPrefix}<a href="/datenschutz" class="underline hover:text-ink">{ui.common.privacyPolicyLabel}</a>{ui.forms.privacyConsentSuffix}
   </p>
 </form>
 
-<script is:inline define:vars={{ tarifNamen, zielPfad, absendenLabel }}>
+<script is:inline define:vars={{ tarifNamen, zielPfad, absendenLabel, absendenTexte }}>
   (() => {
     const params = new URLSearchParams(window.location.search);
 
@@ -156,13 +237,6 @@ const tarifNamen = Object.fromEntries(
     const next = document.getElementById('zugang-next');
     const absendenLabelEl = document.getElementById('zugang-absenden-label');
     if (!feld) return;
-
-    // Der Knopf muss sagen, was er tut — eine €39-Bestellung ist keine
-    // „Zugangsanfrage". Nur Stufen, die hier abweichen, brauchen einen Eintrag.
-    const absendenTexte = {
-      dossier: 'Dossier kostenpflichtig bestellen',
-      onboarding: 'Machbarkeits-Check anfragen',
-    };
 
     const setzen = (tarif) => {
       feld.value = tarif || '';

@@ -8,6 +8,14 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://konforme-ki.de',
 
+  i18n: {
+    defaultLocale: 'de',
+    locales: ['de', 'en'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+
   // `/eu-inferenz` wurde zu `/deutschland-inferenz` umbenannt; die übrigen
   // alten Routen wurden am 2026-12-01 auf das einheitliche Angebot (`/`)
   // zusammengeführt. Deploy läuft auf GitHub Pages — dort gibt es keine

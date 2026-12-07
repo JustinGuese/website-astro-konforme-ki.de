@@ -1,0 +1,615 @@
+---
+/**
+ * Startseite — bewusst „dead simple“ (2026-12-01): ein Motto, drei Schritte,
+ * ein Vergleich, eine Grenzen-Liste, kurze FAQ, ein Abschluss. Keine Formulare,
+ * kein 3D, kein Marquee, keine Kette-Leiste. Das Motto ist das einzige laute
+ * Element der Seite.
+ *
+ * Alle Aussagen zu Schritt 02/03 kommen aus src/lib/angebot.ts bzw.
+ * src/lib/en/angebot.ts (Pilot, „auf Anfrage“ / „on request“). Retention- und
+ * §203-Aussagen nur mit „bei Deutschland-Inferenz“ / „with Germany Inference“.
+ */
+import Site from '../layouts/Site.astro';
+import FaqBlock from '@justinguese/astro-kit/FaqBlock.astro';
+import CtaBand from '@justinguese/astro-kit/CtaBand.astro';
+import { site, apiUrl } from '../config/site';
+import { localeHref, type Locale } from '../i18n/routes';
+import { getUi } from '../i18n/ui';
+import * as angebotDe from '../lib/angebot';
+import * as angebotEn from '../lib/en/angebot';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'de' } = Astro.props;
+const ui = getUi(lang);
+const angebot = lang === 'en' ? angebotEn : angebotDe;
+const {
+  MOTTO,
+  MOTTO_KURZ,
+  MARKEN_HINWEIS,
+  PILOT_HREF,
+  PILOT_CTA,
+  START_HREF,
+  START_CTA,
+  SCHRITTE,
+} = angebot;
+
+// „Aus Ihrer ChatGPT-Rechnung“ | „wird Ihre eigene KI.“ bzw.
+// „Your ChatGPT bill“ | „becomes your own AI.“ — aus MOTTO abgeleitet,
+// damit eine Textänderung in angebot.ts hier nicht stillschweigend abweicht.
+const trenner = lang === 'en' ? ' becomes ' : ' wird ';
+const mottoHighlight = lang === 'en' ? 'your own AI' : 'Ihre eigene KI';
+const [mottoVorher, mottoNachher] = MOTTO.split(trenner);
+const [nachherVor, nachherNach] = mottoNachher.split(mottoHighlight);
+
+const baseUrlDiff = `- base_url="https://api.openai.com/v1"
++ base_url="${apiUrl('/v1')}"`;
+
+const COPY = {
+  de: {
+    title: 'Aus Ihrer ChatGPT-Rechnung wird Ihre eigene KI | konforme-ki.de',
+    description:
+      'Aus Ihrer ChatGPT-Rechnung wird Ihre eigene KI: erst konform über unser deutsches Gateway, dann Ihr eigenes offenes Modell aus EU-Training – ohne Lock-in.',
+    heroLead:
+      'Erst laufen Ihre KI-Anfragen konform über unser deutsches Gateway. Dann trainieren wir in der EU ein kleines Modell auf Ihren Aufgaben — und Sie behalten es.',
+    faktenAria: 'Eckdaten',
+    fakten: ['Deutsche GmbH', 'Server in Nürnberg', 'Training in der EU', 'Daten nur per Opt-in'],
+    wegKicker: 'So funktioniert es',
+    wegTitel: 'Drei Schritte. Jeder steht für sich.',
+    diffAria: 'Eine Zeile ändern',
+    vergleichKicker: 'Der Unterschied',
+    vergleichTitel: 'Heute mieten Sie. Danach gehört es Ihnen.',
+    mietenKopf: 'KI mieten',
+    mieten: [
+      'Jeden Monat eine neue Rechnung — für dieselbe Aufgabe',
+      'Das Modell gehört dem Anbieter, die Bedingungen auch',
+      'Anfragen landen bei Plattformen unter fremdem Recht',
+      'Kein Beleg, was mit einer Anfrage passiert ist',
+    ],
+    besitzenKopf: 'KI besitzen',
+    besitzen: [
+      'Ein kleines Modell für Ihre Aufgabe — günstiger pro Anfrage',
+      'Gewichte als safetensors zum Download, offenes Basismodell',
+      'Betrieb in Deutschland bei uns oder auf Ihrem Server',
+      'Hash-verketteter Nachweis für jede Anfrage',
+    ],
+    grenzenKicker: 'Ehrlich gesagt',
+    grenzenTitel: 'Wann wir nicht passen.',
+    grenzen: [
+      'Sie brauchen Frontier-Fähigkeiten für offene Agenten oder freies Coding.',
+      'Sie haben keine wiederkehrende Aufgabe mit Volumen und eigenen Testfällen.',
+      'Sie erwarten Self-Service-Training ab Tag eins — Schritt 02 und 03 sind ein begleitetes Pilotprogramm.',
+      'Ihre Beschaffung verlangt ein BSI-C5-Testat — das haben wir nicht.',
+    ],
+    grenzenHinweis:
+      'Kein Training auf Ausgaben fremder Anbieter gegen deren Bedingungen — nur auf Ihren eigenen, per Opt-in freigegebenen Daten.',
+    faqKicker: 'Fragen',
+    faqTitel: 'Kurz beantwortet.',
+    faq: [
+      {
+        frage: 'Mit wessen Daten wird mein Modell trainiert?',
+        antwort:
+          'Ausschließlich mit Ihren eigenen Daten, Aufgaben und freigegebenen Beispielen (Opt-in). Wir trainieren nicht auf Ausgaben fremder Anbieter, deren Nutzungsbedingungen das untersagen.',
+      },
+      {
+        frage: 'Was passiert, wenn das eigene Modell nicht mithält?',
+        antwort:
+          'Dann wechseln Sie nicht. Vor jedem Einsatz wird das Modell auf Ihren eigenen Testfällen ausgewertet. Verfehlt es Ihre Messlatte, bleiben Sie beim großen Modell über unser Gateway — mit Nachweis.',
+      },
+      {
+        frage: 'Kann ich die Modellgewichte wirklich herunterladen?',
+        antwort:
+          'Ja. In Schritt 03 erhalten Sie auf Wunsch die Gewichte als safetensors, auf Basis eines offenen Modells (z. B. Apache-2.0). Alternativ betreiben wir das Modell auf unserer Hardware in Deutschland. Schritt 02 und 03 laufen derzeit als Pilotprogramm.',
+      },
+      {
+        frage: 'Werden unsere Anfragen gespeichert?',
+        antwort:
+          'Bei Deutschland-Inferenz werden Prompts und Antworten ohne ausdrückliches Opt-in nicht gespeichert und nicht zum Training genutzt — protokolliert werden nur Metadaten wie Zeitstempel, Token-Anzahl und Anfrage-ID.',
+      },
+      {
+        frage: 'Brauchen wir ein eigenes ML-Team?',
+        antwort:
+          'Nein. Sie liefern Aufgabe, freigegebene Beispiele und Testfälle — wir übernehmen Training, Auswertung und Bereitstellung.',
+      },
+      {
+        frage: 'Was kostet das?',
+        antwort:
+          'Schritt 01 beginnt bei €0 (kostenlose Freigabe-Checkliste); alle Tarife stehen auf der Preisseite. Schritt 02 und 03 sind Teil des Pilotprogramms und werden auf Anfrage kalkuliert.',
+      },
+      {
+        frage: 'Ist konforme-ki.de Rechtsberatung?',
+        antwort:
+          'Nein. Angebot und Unterlagen ersetzen keine Prüfung durch Ihre Rechtsberatung, Ihren Datenschutzbeauftragten oder Ihre Kammer im Einzelfall.',
+      },
+    ],
+    faqMehr: 'Mehr Details:',
+    faqLinks: {
+      preise: 'Preise',
+      inferenz: 'Deutschland-Inferenz',
+      unterlagen: 'Unterlagen',
+    },
+    abschlussBody: `${MOTTO} Starten Sie konform über unser deutsches Gateway und prüfen Sie im Pilotprogramm, ob ein eigenes Modell Ihre Aufgabe trägt.`,
+  },
+  en: {
+    title: 'Your ChatGPT bill becomes your own AI | konforme-ki.de',
+    description:
+      'Your ChatGPT bill becomes your own AI: first compliant via our German gateway, then your own open model trained in the EU — without lock-in.',
+    heroLead:
+      'First, your AI requests run compliantly through our German gateway. Then we train a small model on your tasks in the EU — and you keep it.',
+    faktenAria: 'Key facts',
+    fakten: ['German GmbH', 'Servers in Nuremberg', 'Training in the EU', 'Data strictly opt-in'],
+    wegKicker: 'How it works',
+    wegTitel: 'Three steps. Each stands on its own.',
+    diffAria: 'Change one line',
+    vergleichKicker: 'The difference',
+    vergleichTitel: 'Today you rent. Afterward, you own it.',
+    mietenKopf: 'Renting AI',
+    mieten: [
+      'A new bill every month — for the same task',
+      'The model belongs to the provider, and so do the terms',
+      'Requests end up on platforms under foreign law',
+      'No proof of what happened to a request',
+    ],
+    besitzenKopf: 'Owning AI',
+    besitzen: [
+      'A small model for your task — lower cost per request',
+      'Weights as safetensors for download, open base model',
+      'Hosted in Germany with us or on your own server',
+      'Hash-chained audit trail for every request',
+    ],
+    grenzenKicker: 'To be honest',
+    grenzenTitel: 'When we are not a fit.',
+    grenzen: [
+      'You need frontier capabilities for open-ended agents or free-form coding.',
+      'You do not have a recurring task with volume and your own test cases.',
+      'You expect self-service training from day one — Steps 02 and 03 are a guided pilot program.',
+      'Your procurement requires a BSI C5 attestation — we do not have one.',
+    ],
+    grenzenHinweis:
+      'No training on third-party provider outputs against their terms — only on your own, opt-in approved data.',
+    faqKicker: 'Questions',
+    faqTitel: 'Short answers.',
+    faq: [
+      {
+        frage: 'Whose data is my model trained on?',
+        antwort:
+          'Exclusively on your own data, tasks and approved examples (opt-in). We do not train on outputs from third-party providers whose terms of service prohibit it.',
+      },
+      {
+        frage: 'What happens if the custom model does not keep up?',
+        antwort:
+          'Then you do not switch. Before any deployment, the model is evaluated on your own test cases. If it misses your bar, you stay on the large model via our gateway — with an audit trail.',
+      },
+      {
+        frage: 'Can I really download the model weights?',
+        antwort:
+          'Yes. In Step 03, you receive the weights as safetensors on request, based on an open model (e.g. Apache-2.0). Alternatively, we run the model on our hardware in Germany. Steps 02 and 03 are currently run as a pilot program.',
+      },
+      {
+        frage: 'Are our requests stored?',
+        antwort:
+          'With Germany Inference, prompts and responses are not stored and not used for training without explicit opt-in — only metadata such as timestamp, token count and request ID are logged.',
+      },
+      {
+        frage: 'Do we need an in-house ML team?',
+        antwort:
+          'No. You provide the task, approved examples and test cases — we handle training, evaluation and deployment.',
+      },
+      {
+        frage: 'What does it cost?',
+        antwort:
+          'Step 01 starts at €0 (free approval checklist); all plans are listed on the pricing page. Steps 02 and 03 are part of the pilot program and are quoted on request.',
+      },
+      {
+        frage: 'Is konforme-ki.de legal advice?',
+        antwort:
+          'No. Our offering and documentation do not replace a review by your legal counsel, data protection officer or professional association in individual cases.',
+      },
+    ],
+    faqMehr: 'More details:',
+    faqLinks: {
+      preise: 'Pricing',
+      inferenz: 'Germany Inference',
+      unterlagen: 'Documents',
+    },
+    abschlussBody: `${MOTTO} Start compliantly via our German gateway and test in the pilot program whether a custom model can carry your task.`,
+  },
+} as const;
+
+const copy = COPY[lang];
+---
+
+<Site lang={lang} title={copy.title} description={copy.description}>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify([
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      url: lang === 'en' ? `${site.url}/en/` : site.url,
+      name: site.name,
+      inLanguage: ui.inLanguage,
+      publisher: { '@type': 'Organization', name: site.name },
+    },
+  ])} />
+
+  <!-- 1. Hero — das Motto ist die Seite. -->
+  <section id="hero" class="hero">
+    <div class="rahmen">
+      <p class="kicker auftritt" style="--i: 0">{MOTTO_KURZ}</p>
+
+      <h1 class="motto">
+        <span class="motto-vorher auftritt" style="--i: 1">{mottoVorher}</span>
+        <span class="motto-nachher auftritt" style="--i: 2">
+          {trenner.trim()} {nachherVor}<em class="motto-eigen">{mottoHighlight}</em>{nachherNach}
+        </span>
+      </h1>
+
+      <div class="hero-fuss auftritt" style="--i: 3">
+        <p class="hero-lead">
+          {copy.heroLead}
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href={PILOT_HREF} class="knopf knopf-accent" data-cta="hero-pilot">
+            {PILOT_CTA}
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+          </a>
+          <a href={START_HREF} class="knopf knopf-linie" data-cta="hero-start">{START_CTA}</a>
+        </div>
+      </div>
+
+      <ul class="fakten auftritt" style="--i: 4" aria-label={copy.faktenAria}>
+        {copy.fakten.map((f) => <li>{f}</li>)}
+      </ul>
+
+      <p class="marke-hinweis">{MARKEN_HINWEIS}</p>
+    </div>
+  </section>
+
+  <!-- 2. Drei Schritte — #weg ist Ziel von Nav und Footer („Ansatz“). -->
+  <section id="weg" class="abschnitt">
+    <div class="rahmen">
+      <p class="kicker">{copy.wegKicker}</p>
+      <h2 class="abschnitt-titel">{copy.wegTitel}</h2>
+
+      <ol class="schritte">
+        {SCHRITTE.map((schritt) => (
+          <li class="schritt">
+            <span class="schritt-nummer" aria-hidden="true">{schritt.nummer}</span>
+            <div class="schritt-text">
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="schritt-titel">{schritt.titel}</h3>
+                <span class:list={['marke', schritt.status === 'verfuegbar' ? 'marke-accent' : 'marke-premium']}>
+                  {schritt.status === 'verfuegbar' ? ui.common.available : ui.common.pilot} · {schritt.preis}
+                </span>
+              </div>
+              <p class="schritt-kurz">{schritt.kurz}</p>
+              {schritt.id === 'konform' && (
+                <pre class="diff" aria-label={copy.diffAria}><code>{baseUrlDiff}</code></pre>
+              )}
+            </div>
+            <a
+              href={schritt.status === 'verfuegbar' ? START_HREF : PILOT_HREF}
+              class="schritt-link"
+              data-cta={`weg-${schritt.id}`}
+            >
+              {schritt.status === 'verfuegbar' ? START_CTA : PILOT_CTA} →
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. Mieten vs. Besitzen — der ganze Unterschied in zwei Spalten. -->
+  <section id="vergleich" class="abschnitt">
+    <div class="rahmen">
+      <p class="kicker">{copy.vergleichKicker}</p>
+      <h2 class="abschnitt-titel">{copy.vergleichTitel}</h2>
+
+      <div class="vergleich">
+        <div class="spalte spalte-mieten">
+          <p class="spalte-kopf">{copy.mietenKopf}</p>
+          <ul>
+            {copy.mieten.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+        <div class="spalte spalte-besitzen">
+          <p class="spalte-kopf">
+            {copy.besitzenKopf} <span class="marke marke-premium">{ui.common.pilot}</span>
+          </p>
+          <ul>
+            {copy.besitzen.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Grenzen — bewusst ehrlich, kurz gehalten. -->
+  <section id="grenzen" class="abschnitt">
+    <div class="rahmen rahmen-schmal">
+      <p class="kicker">{copy.grenzenKicker}</p>
+      <h2 class="abschnitt-titel">{copy.grenzenTitel}</h2>
+      <ul class="grenzen">
+        {copy.grenzen.map((g) => <li>{g}</li>)}
+      </ul>
+      <p class="mt-6 text-sm text-ink-faint">
+        {copy.grenzenHinweis}
+      </p>
+    </div>
+  </section>
+
+  <!-- 5. FAQ -->
+  <section id="faq" class="abschnitt">
+    <div class="rahmen rahmen-schmal">
+      <p class="kicker">{copy.faqKicker}</p>
+      <h2 class="abschnitt-titel mb-8">{copy.faqTitel}</h2>
+      <FaqBlock items={copy.faq.map((f) => ({ q: f.frage, a: f.antwort }))} openIndex={-1} />
+      <p class="mt-8 text-sm text-ink-soft">
+        {copy.faqMehr} <a href={localeHref('/preise', lang)} class="text-accent hover:underline">{copy.faqLinks.preise}</a> ·
+        <a href={localeHref('/deutschland-inferenz', lang)} class="text-accent hover:underline">{copy.faqLinks.inferenz}</a> ·
+        <a href={localeHref('/unterlagen', lang)} class="text-accent hover:underline">{copy.faqLinks.unterlagen}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Abschluss -->
+  <CtaBand
+    id="abschluss"
+    title={MOTTO_KURZ}
+    body={copy.abschlussBody}
+    cta={{ label: PILOT_CTA, href: PILOT_HREF, track: 'abschluss-pilot' }}
+    secondary={{ label: START_CTA, href: START_HREF, track: 'abschluss-start' }}
+  >
+    <svg slot="cta-icon" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
+  </CtaBand>
+</Site>
+
+<style>
+  /* Nur Tokens aus @theme in global.css — keine Farbliterale hier. */
+  .rahmen {
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+  .rahmen-schmal { max-width: 52rem; }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  /* ── Hero ─────────────────────────────────────────── */
+  .hero {
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    align-items: center;
+    padding-block: clamp(3rem, 10vh, 7rem);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .hero .rahmen { width: 100%; }
+
+  .motto {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 6.7vw, 6.25rem);
+    line-height: 1;
+    letter-spacing: -0.022em;
+    font-variation-settings: 'opsz' 144;
+    /* Basis-h1 setzt hyphens:auto — das Motto darf nie mitten im Wort brechen. */
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
+  .motto-vorher {
+    display: block;
+    color: var(--color-ink-faint);
+  }
+  .motto-nachher {
+    display: block;
+    color: var(--color-ink);
+  }
+  .motto-eigen {
+    position: relative;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  .motto-eigen::after {
+    content: '';
+    position: absolute;
+    left: 0.02em;
+    right: 0.02em;
+    bottom: 0.02em;
+    height: 0.06em;
+    background: var(--color-accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: strich 900ms cubic-bezier(0.65, 0, 0.35, 1) 900ms forwards;
+  }
+
+  .hero-fuss {
+    margin-top: clamp(2rem, 5vh, 3.5rem);
+    display: grid;
+    gap: 1.75rem;
+    align-items: end;
+  }
+  @media (min-width: 1024px) {
+    .hero-fuss { grid-template-columns: minmax(0, 34rem) auto; justify-content: space-between; }
+  }
+  .hero-lead {
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+  }
+
+  .fakten {
+    margin-top: clamp(2.5rem, 7vh, 4.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .fakten li { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .fakten li::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--color-accent);
+  }
+  .marke-hinweis {
+    margin-top: 1.25rem;
+    font-size: 0.7rem;
+    color: var(--color-ink-faint);
+  }
+
+  /* ── Abschnitte ───────────────────────────────────── */
+  .abschnitt {
+    padding-block: clamp(4rem, 10vw, 8rem);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .abschnitt-titel {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4.2vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    hyphens: manual;
+  }
+
+  /* Schritte als Zeilen statt Karten. */
+  .schritte { margin-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--color-line-deep); }
+  .schritt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-bottom: 1px solid var(--color-line-deep);
+  }
+  @media (min-width: 768px) {
+    .schritt { grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 2.5rem; align-items: start; }
+  }
+  @media (min-width: 1280px) {
+    .schritt { grid-template-columns: 10rem minmax(0, 1fr) auto; }
+  }
+  .schritt-nummer {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.85;
+    color: var(--color-accent);
+  }
+  .schritt-titel {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .schritt-kurz {
+    margin-top: 0.75rem;
+    max-width: 44rem;
+    line-height: 1.65;
+    color: var(--color-ink-soft);
+  }
+  .diff {
+    margin-top: 1.25rem;
+    max-width: 44rem;
+    padding: 0.9rem 1.1rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+    background: var(--color-canvas-deep);
+    border: 1px solid var(--color-line);
+    border-radius: 0.6rem;
+  }
+  .schritt-link {
+    align-self: center;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-accent);
+    text-decoration: none;
+    padding-block: 0.6rem;
+  }
+  .schritt-link:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+
+  /* Mieten vs. Besitzen */
+  .vergleich {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    display: grid;
+    gap: 1px;
+    background: var(--color-line-deep);
+    border: 1px solid var(--color-line-deep);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) { .vergleich { grid-template-columns: 1fr 1fr; } }
+  .spalte { padding: clamp(1.75rem, 3.5vw, 3rem); }
+  .spalte-mieten { background: var(--color-canvas); }
+  .spalte-besitzen { background: var(--color-surface); }
+  .spalte-kopf {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    letter-spacing: -0.02em;
+  }
+  .spalte-mieten .spalte-kopf { color: var(--color-ink-faint); }
+  .spalte-besitzen .spalte-kopf { color: var(--color-ink); }
+  .spalte ul { margin-top: 1.5rem; display: grid; gap: 1rem; }
+  .spalte li {
+    position: relative;
+    padding-left: 1.75rem;
+    line-height: 1.55;
+  }
+  .spalte-mieten li { color: var(--color-ink-faint); }
+  .spalte-besitzen li { color: var(--color-ink); }
+  .spalte li::before {
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+  }
+  .spalte-mieten li::before { content: '–'; color: var(--color-ink-faint); }
+  .spalte-besitzen li::before { content: '→'; color: var(--color-accent); }
+
+  /* Grenzen */
+  .grenzen { margin-top: 2rem; display: grid; gap: 0; border-top: 1px solid var(--color-line); }
+  .grenzen li {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ── Bewegung: ein ruhiger Auftritt, ein gezogener Strich. ── */
+  .auftritt {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    animation: auftritt 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+  @keyframes auftritt { to { opacity: 1; transform: none; } }
+  @keyframes strich { to { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auftritt { opacity: 1; transform: none; animation: none; }
+    .motto-eigen::after { transform: scaleX(1); animation: none; }
+  }
+</style>
