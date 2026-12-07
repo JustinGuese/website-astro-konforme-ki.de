@@ -48,8 +48,10 @@ const sticky = stickyProp === undefined ? ui.sticky : stickyProp;
 const origin = Astro.site ?? Astro.url;
 const dePath = counterpartHref(Astro.url.pathname, 'de');
 const enPath = counterpartHref(Astro.url.pathname, 'en');
-const deHref = dePath !== null ? new URL(dePath, origin).href : null;
-const enHref = enPath !== null ? new URL(enPath, origin).href : null;
+// Mit Schrägstrich am Ende, damit hreflang exakt der Canonical-URL entspricht.
+const absolut = (pfad: string) => new URL(pfad.replace(/\/?$/, '/'), origin).href;
+const deHref = dePath !== null ? absolut(dePath) : null;
+const enHref = enPath !== null ? absolut(enPath) : null;
 
 const homeHref = localeHref('/', lang);
 const deSwitchHref = switchHref(Astro.url.pathname, 'de');
@@ -83,18 +85,15 @@ const enSwitchHref = switchHref(Astro.url.pathname, 'en');
         modifiedTime: artikel?.geaendert,
         section: artikel?.kategorie,
       }}
-      schemas={[{
-        ...organizationSchema({
-          name: site.name,
-          legalName: site.legalName,
-          url: `${site.url}/`,
-          description: ui.siteDescription,
-          address: site.address,
-          areaServed: ui.areaServed,
-          logo: `${site.url}/og-image.svg`,
-        }),
-        inLanguage: ui.inLanguage,
-      }]}
+      schemas={[organizationSchema({
+        name: site.name,
+        legalName: site.legalName,
+        url: `${site.url}/`,
+        description: ui.siteDescription,
+        address: site.address,
+        areaServed: ui.areaServed,
+        logo: `${site.url}/og-image.svg`,
+      })]}
     />
 
     {deHref && enHref && (

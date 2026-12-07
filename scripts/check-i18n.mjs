@@ -231,8 +231,10 @@ function main() {
     if (enLang !== 'en') addError(pair.en, `Expected <html lang="en">, got ${JSON.stringify(enLang)}`);
 
     // 2. Reciprocal hreflang links
-    const expectedDeUrl = new URL(pair.de, SITE_ORIGIN).href;
-    const expectedEnUrl = new URL(pair.en, SITE_ORIGIN).href;
+    // Canonical URLs end in a slash; hreflang has to name exactly those.
+    const canonical = (route) => new URL(route.replace(/\/?$/, '/'), SITE_ORIGIN).href;
+    const expectedDeUrl = canonical(pair.de);
+    const expectedEnUrl = canonical(pair.en);
 
     for (const [routePath, cleanHtml] of [
       [pair.de, deClean],
