@@ -100,7 +100,10 @@ export function counterpartHref(pathname: string, targetLang: Locale): string | 
     deNorm = normalizePath(NORM_EN_TO_DE[norm]);
   }
 
-  if (!deNorm) return null;
+  // `/` und `/en/` verkaufen Verschiedenes (eigenes Modell bzw. AI front desk),
+  // sind also keine Übersetzungen voneinander: kein hreflang. `localeHref()`
+  // und der Sprachschalter verbinden sie trotzdem.
+  if (!deNorm || deNorm === '/') return null;
   return targetLang === 'en' ? NORM_DE_TO_EN[deNorm] : deNorm;
 }
 
@@ -111,7 +114,9 @@ export function counterpartHref(pathname: string, targetLang: Locale): string | 
 export function switchHref(pathname: string, targetLang: Locale): string {
   const counterpart = counterpartHref(pathname, targetLang);
   if (counterpart) return counterpart;
-  return targetLang === 'en' ? '/en/' : pathname || '/';
+  if (targetLang === 'en') return '/en/';
+  // EN-Seiten ohne deutsches Gegenstück führen auf die deutsche Startseite.
+  return localeFromPath(pathname) === 'en' ? '/' : pathname || '/';
 }
 
 /** Infers the active locale from a URL pathname. */

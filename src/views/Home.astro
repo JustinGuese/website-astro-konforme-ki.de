@@ -5,26 +5,21 @@
  * kein 3D, kein Marquee, keine Kette-Leiste. Das Motto ist das einzige laute
  * Element der Seite.
  *
- * Alle Aussagen zu Schritt 02/03 kommen aus src/lib/angebot.ts bzw.
- * src/lib/en/angebot.ts (Pilot, „auf Anfrage“ / „on request“). Retention- und
- * §203-Aussagen nur mit „bei Deutschland-Inferenz“ / „with Germany Inference“.
+ * Nur Deutsch: `/en/` ist eine eigene Seite (FrontDesk.astro).
+ *
+ * Alle Aussagen zu Schritt 02/03 kommen aus src/lib/angebot.ts (Pilot, „auf
+ * Anfrage“). Retention- und §203-Aussagen nur mit „bei Deutschland-Inferenz“.
  */
 import Site from '../layouts/Site.astro';
 import FaqBlock from '@justinguese/astro-kit/FaqBlock.astro';
 import CtaBand from '@justinguese/astro-kit/CtaBand.astro';
 import { site, apiUrl } from '../config/site';
-import { localeHref, type Locale } from '../i18n/routes';
+import { localeHref } from '../i18n/routes';
 import { getUi } from '../i18n/ui';
-import * as angebotDe from '../lib/angebot';
-import * as angebotEn from '../lib/en/angebot';
+import * as angebot from '../lib/angebot';
 
-interface Props {
-  lang?: Locale;
-}
-
-const { lang = 'de' } = Astro.props;
+const lang = 'de';
 const ui = getUi(lang);
-const angebot = lang === 'en' ? angebotEn : angebotDe;
 const {
   MOTTO,
   MOTTO_KURZ,
@@ -36,11 +31,10 @@ const {
   SCHRITTE,
 } = angebot;
 
-// „Aus Ihrer ChatGPT-Rechnung“ | „wird Ihre eigene KI.“ bzw.
-// „Your ChatGPT bill“ | „becomes your own AI.“ — aus MOTTO abgeleitet,
+// „Aus Ihrer ChatGPT-Rechnung“ | „wird Ihre eigene KI.“ — aus MOTTO abgeleitet,
 // damit eine Textänderung in angebot.ts hier nicht stillschweigend abweicht.
-const trenner = lang === 'en' ? ' becomes ' : ' wird ';
-const mottoHighlight = lang === 'en' ? 'your own AI' : 'Ihre eigene KI';
+const trenner = ' wird ';
+const mottoHighlight = 'Ihre eigene KI';
 const [mottoVorher, mottoNachher] = MOTTO.split(trenner);
 const [nachherVor, nachherNach] = mottoNachher.split(mottoHighlight);
 
@@ -132,93 +126,9 @@ const COPY = {
     },
     abschlussBody: `${MOTTO} Starten Sie konform über unser deutsches Gateway und prüfen Sie im Pilotprogramm, ob ein eigenes Modell Ihre Aufgabe trägt.`,
   },
-  en: {
-    title: 'Your ChatGPT bill becomes your own AI | konforme-ki.de',
-    description:
-      'Your ChatGPT bill becomes your own AI: first compliant via our German gateway, then your own open model trained in the EU — without lock-in.',
-    heroLead:
-      'First, your AI requests run compliantly through our German gateway. Then we train a small model on your tasks in the EU — and you keep it.',
-    faktenAria: 'Key facts',
-    fakten: ['German GmbH', 'Servers in Nuremberg', 'Training in the EU', 'Data strictly opt-in'],
-    wegKicker: 'How it works',
-    wegTitel: 'Three steps. Each stands on its own.',
-    diffAria: 'Change one line',
-    vergleichKicker: 'The difference',
-    vergleichTitel: 'Today you rent. Afterward, you own it.',
-    mietenKopf: 'Renting AI',
-    mieten: [
-      'A new bill every month — for the same task',
-      'The model belongs to the provider, and so do the terms',
-      'Requests end up on platforms under foreign law',
-      'No proof of what happened to a request',
-    ],
-    besitzenKopf: 'Owning AI',
-    besitzen: [
-      'A small model for your task — lower cost per request',
-      'Weights as safetensors for download, open base model',
-      'Hosted in Germany with us or on your own server',
-      'Hash-chained audit trail for every request',
-    ],
-    grenzenKicker: 'To be honest',
-    grenzenTitel: 'When we are not a fit.',
-    grenzen: [
-      'You need frontier capabilities for open-ended agents or free-form coding.',
-      'You do not have a recurring task with volume and your own test cases.',
-      'You expect self-service training from day one — Steps 02 and 03 are a guided pilot program.',
-      'Your procurement requires a BSI C5 attestation — we do not have one.',
-    ],
-    grenzenHinweis:
-      'No training on third-party provider outputs against their terms — only on your own, opt-in approved data.',
-    faqKicker: 'Questions',
-    faqTitel: 'Short answers.',
-    faq: [
-      {
-        frage: 'Whose data is my model trained on?',
-        antwort:
-          'Exclusively on your own data, tasks and approved examples (opt-in). We do not train on outputs from third-party providers whose terms of service prohibit it.',
-      },
-      {
-        frage: 'What happens if the custom model does not keep up?',
-        antwort:
-          'Then you do not switch. Before any deployment, the model is evaluated on your own test cases. If it misses your bar, you stay on the large model via our gateway — with an audit trail.',
-      },
-      {
-        frage: 'Can I really download the model weights?',
-        antwort:
-          'Yes. In Step 03, you receive the weights as safetensors on request, based on an open model (e.g. Apache-2.0). Alternatively, we run the model on our hardware in Germany. Steps 02 and 03 are currently run as a pilot program.',
-      },
-      {
-        frage: 'Are our requests stored?',
-        antwort:
-          'With Germany Inference, prompts and responses are not stored and not used for training without explicit opt-in — only metadata such as timestamp, token count and request ID are logged.',
-      },
-      {
-        frage: 'Do we need an in-house ML team?',
-        antwort:
-          'No. You provide the task, approved examples and test cases — we handle training, evaluation and deployment.',
-      },
-      {
-        frage: 'What does it cost?',
-        antwort:
-          'Step 01 starts at €0 (free approval checklist); all plans are listed on the pricing page. Steps 02 and 03 are part of the pilot program and are quoted on request.',
-      },
-      {
-        frage: 'Is konforme-ki.de legal advice?',
-        antwort:
-          'No. Our offering and documentation do not replace a review by your legal counsel, data protection officer or professional association in individual cases.',
-      },
-    ],
-    faqMehr: 'More details:',
-    faqLinks: {
-      preise: 'Pricing',
-      inferenz: 'Germany Inference',
-      unterlagen: 'Documents',
-    },
-    abschlussBody: `${MOTTO} Start compliantly via our German gateway and test in the pilot program whether a custom model can carry your task.`,
-  },
 } as const;
 
-const copy = COPY[lang];
+const copy = COPY.de;
 ---
 
 <Site lang={lang} title={copy.title} description={copy.description}>
@@ -226,7 +136,7 @@ const copy = COPY[lang];
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      url: lang === 'en' ? `${site.url}/en/` : site.url,
+      url: site.url,
       name: site.name,
       inLanguage: ui.inLanguage,
       publisher: { '@type': 'Organization', name: site.name },

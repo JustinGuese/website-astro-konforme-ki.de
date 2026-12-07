@@ -79,5 +79,8 @@ export const apiUrl = (path: string) => `https://${API_HOST}${path}`;
 export const MARKETING_HOST = 'ecommerce-api.datafortress.cloud';
 export const marketingUrl = (path: string) => `https://${MARKETING_HOST}${path}`;
 
+/** 30-Minuten-Termin. Ziel jedes „Book a call“ auf den englischen Seiten. */
+export const BOOKING_URL = 'https://cal.com/datafortress-justin/30min';
+
 /** Schlüssel dieser Website in der Funnel-Registry (`sites.yaml`). */
 export const FUNNEL_SITE = 'konforme-ki';

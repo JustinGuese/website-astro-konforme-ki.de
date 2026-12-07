@@ -1,3 +1,4 @@
+import { BOOKING_URL } from '../config/site';
 import type { Locale } from './routes';
 
 export interface NavChild {
@@ -24,7 +25,7 @@ export interface UiStrings {
   htmlLang: 'de' | 'en';
   ogLocale: 'de_DE' | 'en_US';
   inLanguage: 'de-DE' | 'en-US';
-  areaServed: string;
+  areaServed?: string;
   defaultTitle: string;
   defaultDescription: string;
   siteDescription: string;
@@ -269,31 +270,30 @@ export const UI: Record<Locale, UiStrings> = {
     htmlLang: 'en',
     ogLocale: 'en_US',
     inLanguage: 'en-US',
-    areaServed: 'Germany',
-    defaultTitle: 'Your ChatGPT bill becomes your own AI. | konforme-ki.de',
+    defaultTitle: 'AI front desk for trades | konforme-ki.de',
     defaultDescription:
-      'First compliant via our German gateway, then your own open model trained in the EU — evaluated on your test cases, hosted in Germany or for download.',
+      'An AI front desk that picks up, answers and books, day or night. From a small German company.',
     siteDescription:
-      'AI for client and patient data: language model on servers in Germany, Section 203 StGB secrecy addendum, German GmbH without a US parent company, audit trail for every request.',
+      'A small German company building AI front desks for small businesses, and private AI for firms that work with client files.',
     nav: [
-      { href: '/en/#weg', label: 'Approach' },
-      { href: '/en/germany-inference', label: 'Germany Inference' },
-      { href: '/en/documents', label: 'Documents' },
-      { href: '/en/pricing', label: 'Pricing' },
-      { href: '/en/eu-ai-law', label: 'EU AI Law' },
+      { href: '/en/', label: 'AI front desk' },
+      { href: '/en/client-files', label: 'Client files' },
+      { href: '/en/contact', label: 'Contact' },
     ],
     headerCta: {
-      href: '/en/contact?interesse=eigenmodell',
-      label: 'Request a pilot',
-      kurz: 'Pilot',
+      href: BOOKING_URL,
+      label: 'Book a call',
+      kurz: 'Book',
       track: 'header',
     },
     sticky: {
-      href: '/en/contact?interesse=eigenmodell',
+      href: BOOKING_URL,
       cta: 'sticky',
-      note: 'Stop renting AI. Own it.',
-      label: 'Request a pilot',
-      hideNear: ['hero', 'einstieg', 'abschluss', 'zugang'],
+      // Leer: Fußzeile und Sticky-Leiste gelten für alle EN-Seiten. Die zwei
+      // Zielseiten setzen ihre eigene Zeile über die `sticky`-Prop.
+      note: '',
+      label: 'Book a call',
+      hideNear: ['hero', 'abschluss', 'zugang'],
     },
     switcher: {
       ariaLabel: 'Select language',
@@ -303,16 +303,16 @@ export const UI: Record<Locale, UiStrings> = {
       enTitle: 'English',
     },
     footer: {
-      tagline: 'German gateway, EU training and hosting on German servers — no in-house ML team required.',
-      offerHeading: 'Offer',
+      tagline: 'A small German company. That is why our address ends in .de.',
+      offerHeading: 'AI front desk',
       offerLinks: [
-        { href: '/en/#weg', label: 'Approach' },
-        { href: '/en/germany-inference', label: 'Germany Inference' },
-        { href: '/en/pricing', label: 'Pricing' },
-        { href: '/en/playground', label: 'Playground' },
+        { href: '/en/', label: 'How it works' },
+        { href: '/en/contact?interesse=frontdesk', label: 'Contact us' },
       ],
-      lawHeading: 'Law & Audit Trail',
+      lawHeading: 'Client files',
       lawLinks: [
+        { href: '/en/client-files', label: 'AI on client files' },
+        { href: '/en/germany-inference', label: 'Germany Inference' },
         { href: '/en/eu-ai-law', label: 'EU AI Law' },
         { href: '/en/documents', label: 'Documents' },
         { href: '/en/contact', label: 'Contact', contactCta: 'footer' },
@@ -357,7 +357,7 @@ export const UI: Record<Locale, UiStrings> = {
       companyPlaceholder: 'Your company name',
       industryLabel: 'Industry / Profession',
       phoneLabel: 'Phone',
-      phonePlaceholder: '+49 …',
+      phonePlaceholder: 'Your phone number',
       messageLabel: 'Message',
       messagePlaceholder: 'How can we help?',
       privacyConsentPrefix: 'By submitting, you agree to our ',

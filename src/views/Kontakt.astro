@@ -102,17 +102,17 @@ const copy = {
   en: {
     title: 'Contact | konforme-ki.de',
     description:
-      'Questions about Step 01 (Germany Inference & compliance), the pilot program for your own model, or our plans? Write to us.',
+      'Questions about the AI front desk or about using AI on client files? Contact us.',
     eyebrow: 'Contact',
     heading: "Let's talk.",
-    lead: 'Questions about Germany Inference, our compliance documentation, or the pilot program for your own model? Write to us — we usually reply within one business day.',
+    lead: 'Questions about the AI front desk, or about using AI on client files? Write to us. We usually reply within one business day.',
     sentBadge: ui.common.received,
     sentText: 'Thank you! Your message has been received — we will get back to you shortly.',
     submitLabel: 'Send message',
     nameLabel: 'Name',
     namePlaceholder: 'Your name',
-    firmaLabel: 'Company / Law firm / Practice',
-    firmaPlaceholder: 'Name of your company / law firm / practice',
+    firmaLabel: ui.forms.companyLabel,
+    firmaPlaceholder: ui.forms.companyPlaceholder,
     emailLabel: ui.forms.emailLabel,
     emailPlaceholder: ui.forms.emailPlaceholder,
     berufsgruppeLabel: ui.forms.industryLabel,
@@ -154,6 +154,14 @@ const copy = {
     messageLabel: ui.forms.messageLabel,
     messagePlaceholder: ui.forms.messagePlaceholder,
     interesseCopy: {
+      frontdesk: {
+        title: 'Contact us',
+        lead: 'Tell us what your business does and what happens to calls you cannot take today. We usually reply within one business day.',
+      },
+      'client-files': {
+        title: 'Contact us',
+        lead: 'Tell us what kind of files you work with and where you want the AI to run. We usually reply within one business day.',
+      },
       eigenmodell: {
         title: PILOT_CTA_EN,
         lead: 'We are currently accepting a small number of pilot projects for your own model: trained in the EU on your data, your tasks and your approved examples (opt-in), and evaluated upfront on your own test cases. Send us a brief overview of your setup.',
@@ -344,6 +352,16 @@ const copy = {
         // FormBlock's _next field has no id — select it by attribute instead.
         const nextField = document.querySelector('.kontakt-form input[name="_next"]');
         if (nextField) nextField.value = nextField.value + `&interesse=${encodeURIComponent(interesse)}`;
+      }
+
+      // Die Berufsgruppen-Liste (Kanzlei, Praxis, Notariat …) passt nicht zu
+      // Handwerksbetrieben, die vom AI front desk kommen.
+      if (interesse === 'frontdesk') {
+        const auswahl = document.getElementById('berufsgruppe');
+        if (auswahl instanceof HTMLSelectElement) {
+          auswahl.disabled = true;
+          auswahl.parentElement?.classList.add('hidden');
+        }
       }
 
       const eigenmodellFelder = document.getElementById('eigenmodell-felder');
