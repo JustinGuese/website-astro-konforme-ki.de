@@ -1,4 +1,5 @@
 import { FUNNEL_SITE, marketingUrl } from '../config/site';
+import type { Locale } from '../i18n/routes';
 
 declare global {
   interface Window {
@@ -13,13 +14,27 @@ function readCookie(name: string): string | null {
 
 export type CheckoutResult = { ok: true } | { ok: false; message: string };
 
+const ERROR_MESSAGES: Record<Locale, { network: string; notFound: string; unavailable: string }> = {
+  de: {
+    network: 'Verbindung zum Server fehlgeschlagen. Bitte versuchen Sie es erneut.',
+    notFound: 'Dieses Produkt ist derzeit nicht über den Kauf-Assistenten verfügbar.',
+    unavailable: 'Checkout ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.',
+  },
+  en: {
+    network: 'Connection to the server failed. Please try again.',
+    notFound: 'This product is currently not available via checkout.',
+    unavailable: 'Checkout is currently unavailable. Please try again later.',
+  },
+};
+
 /**
  * Startet eine Stripe-Checkout-Session für `produkt` und leitet dorthin
  * weiter. `event_id` wird auch an den Browser-Pixel gegeben, damit Meta den
  * clientseitigen und den serverseitigen InitiateCheckout dedupliziert, statt
  * zwei Conversions zu zählen.
  */
-export async function startCheckout(produkt: string): Promise<CheckoutResult> {
+export async function startCheckout(produkt: string, lang: Locale = 'de'): Promise<CheckoutResult> {
+  const messages = ERROR_MESSAGES[lang];
   const eventId = crypto.randomUUID();
   const fbp = readCookie('_fbp');
   const fbc = readCookie('_fbc');
@@ -43,14 +58,11 @@ export async function startCheckout(produkt: string): Promise<CheckoutResult> {
       }),
     });
   } catch {
-    return { ok: false, message: 'Verbindung zum Server fehlgeschlagen. Bitte versuchen Sie es erneut.' };
+    return { ok: false, message: messages.network };
   }
 
   if (!response.ok) {
-    const message =
-      response.status === 404
-        ? 'Dieses Produkt ist derzeit nicht über den Kauf-Assistenten verfügbar.'
-        : 'Checkout ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.';
+    const message = response.status === 404 ? messages.notFound : messages.unavailable;
     return { ok: false, message };
   }
 
