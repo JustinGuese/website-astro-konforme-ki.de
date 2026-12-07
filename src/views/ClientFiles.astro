@@ -39,7 +39,12 @@ const punkte = [
 ];
 ---
 
-<Site lang="en" title={title} description={description}>
+<Site
+  lang="en"
+  title={title}
+  description={description}
+  sticky={{ href: BOOKING_URL, cta: 'sticky', note: 'Use AI on client files, not a public tool.', label: 'Book a call', hideNear: ['hero', 'abschluss'] }}
+>
   <section id="hero" class="lp-hero">
     <div class="lp-rahmen">
       <p class="lp-kicker">For accountants and IP-heavy firms</p>

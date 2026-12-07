@@ -25,7 +25,7 @@ export interface UiStrings {
   htmlLang: 'de' | 'en';
   ogLocale: 'de_DE' | 'en_US';
   inLanguage: 'de-DE' | 'en-US';
-  areaServed: string;
+  areaServed?: string;
   defaultTitle: string;
   defaultDescription: string;
   siteDescription: string;
@@ -270,7 +270,6 @@ export const UI: Record<Locale, UiStrings> = {
     htmlLang: 'en',
     ogLocale: 'en_US',
     inLanguage: 'en-US',
-    areaServed: 'Germany',
     defaultTitle: 'AI front desk for trades | konforme-ki.de',
     defaultDescription:
       'An AI front desk that picks up, answers and books, day or night. From a small German company.',
@@ -290,7 +289,9 @@ export const UI: Record<Locale, UiStrings> = {
     sticky: {
       href: BOOKING_URL,
       cta: 'sticky',
-      note: 'Stop losing customers to unanswered calls.',
+      // Leer: Fußzeile und Sticky-Leiste gelten für alle EN-Seiten. Die zwei
+      // Zielseiten setzen ihre eigene Zeile über die `sticky`-Prop.
+      note: '',
       label: 'Book a call',
       hideNear: ['hero', 'abschluss', 'zugang'],
     },

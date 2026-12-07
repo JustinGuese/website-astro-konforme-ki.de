@@ -59,7 +59,12 @@ const zweifel = [
 ];
 ---
 
-<Site lang="en" title={title} description={description}>
+<Site
+  lang="en"
+  title={title}
+  description={description}
+  sticky={{ href: BOOKING_URL, cta: 'sticky', note: 'Stop losing customers to unanswered calls.', label: 'Book a call', hideNear: ['hero', 'abschluss'] }}
+>
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
