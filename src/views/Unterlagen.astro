@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import ArticleGrid from '@justinguese/astro-kit/ArticleGrid.astro';
+import SectionHeader from '@justinguese/astro-kit/SectionHeader.astro';
+import { localeHref, type Locale } from '../i18n/routes';
+import { getUi } from '../i18n/ui';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'de' } = Astro.props;
+const ui = getUi(lang);
+
+const dokumente = (await getCollection('unterlagen')).sort(
+  (a, b) => a.data.reihenfolge - b.data.reihenfolge,
+);
+
+const EN_DOCS: Record<string, { title: string; kurz: string; stand: string }> = {
+  avv: {
+    title: 'Data Processing Agreement (DPA / AVV) under Art. 28 GDPR (German)',
+    kurz: 'Template DPA between you as controller and DataFortress.cloud GmbH as processor.',
+    stand: 'August 6, 2026',
+  },
+  tom: {
+    title: 'Technical and Organizational Measures (TOMs) under Art. 32 GDPR (German)',
+    kurz: 'Security measures of the gateway platform, structured by GDPR protection goals.',
+    stand: 'August 6, 2026',
+  },
+  subprozessoren: {
+    title: 'Subprocessor List (German)',
+    kurz: 'All subprocessors used with server locations, including the change-notification procedure.',
+    stand: 'August 6, 2026',
+  },
+  '203-zusatzvereinbarung': {
+    title: 'Secrecy Addendum for Regulated Professions (Sec. 203 StGB, Sec. 43e BRAO) (German)',
+    kurz: 'Binds DataFortress.cloud GmbH as a "participating person" (mitwirkende Person) to secrecy — in text form, with statutory criminal-liability notice. Applies to Germany Inference.',
+    stand: 'September 15, 2026',
+  },
+  'vvt-muster': {
+    title: 'Record of Processing Activities (ROPA) Template under Art. 30 GDPR (German)',
+    kurz: 'A fillable template for the "AI-assisted text processing" entry in your record of processing activities.',
+    stand: 'August 6, 2026',
+  },
+};
+
+const copy = {
+  de: {
+    title: 'Unterlagen | konforme-ki.de',
+    description:
+      'AVV, TOM, Subprozessorenliste, §203-Zusatzvereinbarung und VVT-Muster — ungefiltert, ohne Formular.',
+    eyebrow: 'Unterlagen',
+    heading: 'Für Ihren Datenschutzbeauftragten — ohne Anmeldung.',
+    lead: 'Diese fünf Dokumente reichen aus, um eine erste Einschätzung zu treffen, ob konforme-ki.de für Ihre Kanzlei oder Praxis infrage kommt. Kein Formular, keine E-Mail-Pflicht — genau deshalb, weil das der Punkt ist: Ihr DSB soll das prüfen können, bevor irgendjemand mit Ihnen spricht.',
+    checkText:
+      'Noch unklar, welche Unterlagen erforderlich sind? Prüfen Sie Ihr Berufsrechtsrisiko im Schnelltest.',
+    checkCta: 'Zum KI-Check nach § 203 StGB',
+  },
+  en: {
+    title: 'Documents | konforme-ki.de',
+    description:
+      'DPA (AVV), TOMs, subprocessor list, Section 203 StGB secrecy addendum and Art. 30 ROPA template — ungated, no form required (German documents).',
+    eyebrow: 'Documents',
+    heading: 'For your Data Protection Officer — no sign-up required.',
+    lead: 'These five documents are enough for an initial assessment of whether konforme-ki.de fits your company, law firm or practice. No form, no email gate — intentionally, so your DPO can review them before anyone speaks to you. All five templates are provided in German.',
+    checkText:
+      'Unsure which documents you need? Check your professional secrecy and compliance exposure in our quick check.',
+    checkCta: 'Go to the Section 203 AI Check',
+  },
+}[lang];
+
+const items = dokumente.map((doc) => {
+  if (lang === 'en') {
+    const enDoc = EN_DOCS[doc.id];
+    return {
+      href: `/unterlagen/${doc.id}`,
+      kicker: 'German document',
+      title: enDoc ? enDoc.title : `${doc.data.title}${ui.common.germanSuffix}`,
+      description: enDoc ? enDoc.kurz : doc.data.kurz,
+      meta: `${doc.data.version} · As of: ${enDoc ? enDoc.stand : doc.data.stand}`,
+      cta: `${ui.common.view}${ui.common.germanSuffix}`,
+    };
+  }
+  return {
+    href: `/unterlagen/${doc.id}`,
+    title: doc.data.title,
+    description: doc.data.kurz,
+    meta: `${doc.data.version} · Stand: ${doc.data.stand}`,
+    cta: ui.common.view,
+  };
+});
+---
+
+<Site title={copy.title} description={copy.description} lang={lang}>
+  <section class="py-14 sm:py-20 border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        as="h1"
+        eyebrow={copy.eyebrow}
+        title={copy.heading}
+        lead={copy.lead}
+        size="lg"
+      />
+    </div>
+  </section>
+
+  <section class="border-b border-line bg-surface/50 py-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-soft">
+      <span>{copy.checkText}</span>
+      <a href={localeHref('/ki-check', lang)} class="knopf knopf-linie !py-1.5 !px-3 !text-xs whitespace-nowrap">{copy.checkCta}</a>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ArticleGrid columns={3} items={items} />
+    </div>
+  </section>
+</Site>

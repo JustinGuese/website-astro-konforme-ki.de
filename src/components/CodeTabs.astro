@@ -1,4 +1,6 @@
 ---
+import type { Locale } from '../i18n/routes';
+
 interface Tab {
   label: string;
   code: string;
@@ -6,9 +8,10 @@ interface Tab {
 
 interface Props {
   tabs: Tab[];
+  lang?: Locale;
 }
 
-const { tabs } = Astro.props;
+const { tabs, lang: _lang = 'de' } = Astro.props;
 const groupId = `code-${Math.random().toString(36).slice(2, 8)}`;
 ---
 

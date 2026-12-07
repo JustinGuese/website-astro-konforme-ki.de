@@ -1,9 +1,16 @@
 ---
+import type { Locale } from '../i18n/routes';
+import { localeHref } from '../i18n/routes';
+
 /**
  * KI-Check nach § 203 StGB.
  * Serverseitig gerendertes 8-Fragen-Formular mit clientseitiger Auswertung
  * rein im Browser. Keine Datenübertragung, keine E-Mail-Pflicht.
  */
+
+interface Props {
+  lang?: Locale;
+}
 
 interface Option {
   label: string;
@@ -17,83 +24,184 @@ interface Frage {
   optionen: Option[];
 }
 
-const FRAGEN: Frage[] = [
-  {
-    id: 'mandantendaten',
-    frage: '1. Werden in KI-Diensten vertrauliche Mandanten- oder Patientendaten verarbeitet?',
-    hinweis: 'Dazu zählen Klarnamen, Schriftsätze, Gutachten, medizinische Befunde oder eingereichte Dokumente (z. B. PDF-Uploads in ChatGPT, Claude oder Microsoft Copilot).',
-    optionen: [
-      { label: 'Ja, es werden konkrete Akten- oder Patientendaten eingegeben', wert: 'ja' },
-      { label: 'Nein, nur abstrakte Rechtsfragen, allgemeine Entwürfe oder strikt anonymisierte Texte', wert: 'nein' },
-    ],
+const { lang = 'de' } = Astro.props;
+
+const FRAGEN_BY_LANG: Record<Locale, Frage[]> = {
+  de: [
+    {
+      id: 'mandantendaten',
+      frage: '1. Werden in KI-Diensten vertrauliche Mandanten- oder Patientendaten verarbeitet?',
+      hinweis: 'Dazu zählen Klarnamen, Schriftsätze, Gutachten, medizinische Befunde oder eingereichte Dokumente (z. B. PDF-Uploads in ChatGPT, Claude oder Microsoft Copilot).',
+      optionen: [
+        { label: 'Ja, es werden konkrete Akten- oder Patientendaten eingegeben', wert: 'ja' },
+        { label: 'Nein, nur abstrakte Rechtsfragen, allgemeine Entwürfe oder strikt anonymisierte Texte', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'zusatzvereinbarung',
+      frage: '2. Liegt eine schriftliche Zusatzvereinbarung nach § 203 Abs. 3 und 4 StGB mit dem KI-Anbieter vor?',
+      hinweis: 'Eine gewöhnliche Standard-Auftragsverarbeitung (AVV nach Art. 28 DSGVO) genügt berufsrechtlich nicht, um das strafbewehrte Berufsgeheimnis abzusichern.',
+      optionen: [
+        { label: 'Ja, eine Vereinbarung zur Verpflichtung auf das Berufsgeheimnis (§ 203 StGB) ist unterzeichnet', wert: 'ja' },
+        { label: 'Nein oder unklar, es gibt nur Standard-AGB oder eine gewöhnliche AVV', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'training',
+      frage: '3. Ist das Training künftiger KI-Modelle mit Ihren Daten vertraglich und technisch ausgeschlossen?',
+      hinweis: 'Viele Anbieter verwenden Eingaben standardmäßig zur Modellverbesserung, sofern dies nicht in Business-Verträgen explizit abbedungen wurde.',
+      optionen: [
+        { label: 'Ja, Weiterverwendung und Training mit unseren Eingaben sind garantiert ausgeschlossen', wert: 'ja' },
+        { label: 'Nein oder unklar, das Modelltraining durch den Anbieter ist nicht sicher ausgeschlossen', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'drittland',
+      frage: '4. Werden Daten auf Servern außerhalb der EU verarbeitet (z. B. in den USA unter dem CLOUD Act)?',
+      hinweis: 'Bei US-Servern können US-Behörden Zugriff ohne deutschen Richterbeschluss verlangen. Für Berufsgeheimnisträger ist das ein zentrales Risiko.',
+      optionen: [
+        { label: 'Ja oder unklar, Inferenz oder Speicherung finden auch in den USA bzw. Drittstaaten statt', wert: 'ja' },
+        { label: 'Nein, Inferenz und Datenhaltung erfolgen ausschließlich in Deutschland oder der EU', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'subdienstleister',
+      frage: '5. Sind auch Mitarbeiter und Subdienstleister des Anbieters zur Geheimhaltung verpflichtet?',
+      hinweis: 'Nach § 203 Abs. 4 StGB müssen alle mitwirkenden Personen vertraglich und strafbewehrt zur Geheimhaltung verpflichtet sein.',
+      optionen: [
+        { label: 'Ja, die Verpflichtungskette aller beteiligten Personen ist vertraglich zugesichert', wert: 'ja' },
+        { label: 'Nein oder unbekannt, die Subdienstleister-Kette ist nicht gesondert geregelt', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'audit',
+      frage: '6. Gibt es eine revisionssichere Protokollierung für jede getätigte KI-Abfrage?',
+      hinweis: 'Ein lückenloser Prüfpfad weist nach, wann welche Daten verarbeitet wurden, falls Kammern, Mandanten oder Behörden Auskunft verlangen.',
+      optionen: [
+        { label: 'Ja, ein unveränderlicher Audit-Trail hält Anfragen und Verarbeitungsorte fest', wert: 'ja' },
+        { label: 'Nein, Abfragen werden nicht revisionssicher nachgewiesen oder gehen nach kurzer Zeit verloren', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'richtlinie',
+      frage: '7. Gibt es eine interne Kanzlei- oder Praxis-Richtlinie und eine Belehrung des Teams?',
+      hinweis: 'Ohne verbindliche Dienstanweisung zur KI-Nutzung droht der Kanzleileitung bei Verstößen von Mitarbeitern ein Organisationsverschulden.',
+      optionen: [
+        { label: 'Ja, schriftliche Richtlinie existiert und alle Mitarbeitenden sind belehrt', wert: 'ja' },
+        { label: 'Nein, das Team nutzt KI nach eigenem Ermessen ohne formale Leitplanken', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'schatten_it',
+      frage: '8. Werden private Konten oder kostenlose Standard-Accounts beruflich genutzt?',
+      hinweis: 'Privates ChatGPT, Gratis-Web-Accounts oder Microsoft-Logins ohne B2B-Vertrag unterliegen meist weder AVV noch § 203-Schutz.',
+      optionen: [
+        { label: 'Ja oder nicht ausgeschlossen, Mitarbeitende nutzen gelegentlich eigene Logins', wert: 'ja' },
+        { label: 'Nein, es werden ausnahmslos zentral verwaltete, vertraglich geprüfte B2B-Zugänge genutzt', wert: 'nein' },
+      ],
+    },
+  ],
+  en: [
+    {
+      id: 'mandantendaten',
+      frage: '1. Is confidential client or patient data processed in AI services?',
+      hinweis: 'This includes real names, legal briefs, expert reports, medical findings, or uploaded documents (e.g., PDF uploads in ChatGPT, Claude, or Microsoft Copilot).',
+      optionen: [
+        { label: 'Yes, actual case files or patient data are entered', wert: 'ja' },
+        { label: 'No, only abstract legal questions, general drafts, or strictly anonymized text', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'zusatzvereinbarung',
+      frage: '2. Is there a signed secrecy addendum pursuant to Section 203(3) and (4) StGB with the AI provider?',
+      hinweis: 'A standard Data Processing Agreement (DPA pursuant to Art. 28 GDPR) is not sufficient under German professional secrecy law to safeguard statutory confidentiality.',
+      optionen: [
+        { label: 'Yes, a secrecy obligation agreement (Section 203 StGB) is signed', wert: 'ja' },
+        { label: 'No or unclear, there are only standard terms or a regular DPA', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'training',
+      frage: '3. Is training of future AI models on your data contractually and technically excluded?',
+      hinweis: 'Many providers use inputs by default to improve their models unless this is explicitly opted out of in business agreements.',
+      optionen: [
+        { label: 'Yes, reuse and training on our inputs are guaranteed to be excluded', wert: 'ja' },
+        { label: 'No or unclear, model training by the provider is not reliably excluded', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'drittland',
+      frage: '4. Is data processed on servers outside the EU (e.g., in the US under the CLOUD Act)?',
+      hinweis: 'With US servers, US authorities can compel access without a German court order. For professionals bound by statutory secrecy, this is a central risk.',
+      optionen: [
+        { label: 'Yes or unclear, inference or storage also takes place in the US or third countries', wert: 'ja' },
+        { label: 'No, inference and data storage take place exclusively in Germany or the EU', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'subdienstleister',
+      frage: '5. Are the provider’s employees and subprocessors also bound to secrecy?',
+      hinweis: 'Under Section 203(4) StGB, all persons involved in the processing chain must be contractually bound to confidentiality under criminal penalty.',
+      optionen: [
+        { label: 'Yes, the secrecy obligation chain for all persons involved is contractually guaranteed', wert: 'ja' },
+        { label: 'No or unknown, the subprocessor chain is not separately regulated', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'audit',
+      frage: '6. Is there tamper-evident logging for every AI request made?',
+      hinweis: 'A complete audit trail proves when which data was processed if professional chambers, clients, or supervisory authorities request information.',
+      optionen: [
+        { label: 'Yes, an immutable audit trail records requests and processing locations', wert: 'ja' },
+        { label: 'No, requests are not logged in an audit-proof manner or are lost after a short time', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'richtlinie',
+      frage: '7. Is there an internal firm or practice policy and formal staff instruction?',
+      hinweis: 'Without a binding internal AI directive, management risks organizational liability if staff commit violations.',
+      optionen: [
+        { label: 'Yes, a written policy exists and all staff members have been instructed', wert: 'ja' },
+        { label: 'No, the team uses AI at its own discretion without formal guardrails', wert: 'nein' },
+      ],
+    },
+    {
+      id: 'schatten_it',
+      frage: '8. Are private accounts or free standard accounts used for work purposes?',
+      hinweis: 'Private ChatGPT, free web accounts, or Microsoft logins without a B2B contract are generally covered by neither a DPA nor Section 203 protection.',
+      optionen: [
+        { label: 'Yes or not ruled out, staff occasionally use their own logins', wert: 'ja' },
+        { label: 'No, exclusively centrally managed, contractually vetted B2B accounts are used', wert: 'nein' },
+      ],
+    },
+  ],
+};
+
+const FRAGEN = FRAGEN_BY_LANG[lang];
+
+const UI_COPY = {
+  de: {
+    submit: 'Risiko jetzt auswerten',
+    localNote: 'Keine Datenübertragung: Die Prüfung erfolgt ausschließlich lokal in Ihrem Browser.',
+    noscriptText:
+      'Für die interaktive Risiko-Berechnung wird JavaScript benötigt. Sie können unsere Unterlagen und Muster-Vereinbarungen auch direkt einsehen:',
+    noscriptDocLabel: 'Muster-Zusatzvereinbarung nach § 203 StGB',
+    noscriptContactLabel: 'Kontakt aufnehmen',
   },
-  {
-    id: 'zusatzvereinbarung',
-    frage: '2. Liegt eine schriftliche Zusatzvereinbarung nach § 203 Abs. 3 und 4 StGB mit dem KI-Anbieter vor?',
-    hinweis: 'Eine gewöhnliche Standard-Auftragsverarbeitung (AVV nach Art. 28 DSGVO) genügt berufsrechtlich nicht, um das strafbewehrte Berufsgeheimnis abzusichern.',
-    optionen: [
-      { label: 'Ja, eine Vereinbarung zur Verpflichtung auf das Berufsgeheimnis (§ 203 StGB) ist unterzeichnet', wert: 'ja' },
-      { label: 'Nein oder unklar, es gibt nur Standard-AGB oder eine gewöhnliche AVV', wert: 'nein' },
-    ],
+  en: {
+    submit: 'Evaluate risk now',
+    localNote: 'No data transmission: the evaluation runs exclusively locally in your browser.',
+    noscriptText:
+      'JavaScript is required for the interactive risk calculation. You can also view our documents and sample agreements directly:',
+    noscriptDocLabel: 'Sample Section 203 StGB Secrecy Addendum (German)',
+    noscriptContactLabel: 'Contact us',
   },
-  {
-    id: 'training',
-    frage: '3. Ist das Training künftiger KI-Modelle mit Ihren Daten vertraglich und technisch ausgeschlossen?',
-    hinweis: 'Viele Anbieter verwenden Eingaben standardmäßig zur Modellverbesserung, sofern dies nicht in Business-Verträgen explizit abbedungen wurde.',
-    optionen: [
-      { label: 'Ja, Weiterverwendung und Training mit unseren Eingaben sind garantiert ausgeschlossen', wert: 'ja' },
-      { label: 'Nein oder unklar, das Modelltraining durch den Anbieter ist nicht sicher ausgeschlossen', wert: 'nein' },
-    ],
-  },
-  {
-    id: 'drittland',
-    frage: '4. Werden Daten auf Servern außerhalb der EU verarbeitet (z. B. in den USA unter dem CLOUD Act)?',
-    hinweis: 'Bei US-Servern können US-Behörden Zugriff ohne deutschen Richterbeschluss verlangen. Für Berufsgeheimnisträger ist das ein zentrales Risiko.',
-    optionen: [
-      { label: 'Ja oder unklar, Inferenz oder Speicherung finden auch in den USA bzw. Drittstaaten statt', wert: 'ja' },
-      { label: 'Nein, Inferenz und Datenhaltung erfolgen ausschließlich in Deutschland oder der EU', wert: 'nein' },
-    ],
-  },
-  {
-    id: 'subdienstleister',
-    frage: '5. Sind auch Mitarbeiter und Subdienstleister des Anbieters zur Geheimhaltung verpflichtet?',
-    hinweis: 'Nach § 203 Abs. 4 StGB müssen alle mitwirkenden Personen vertraglich und strafbewehrt zur Geheimhaltung verpflichtet sein.',
-    optionen: [
-      { label: 'Ja, die Verpflichtungskette aller beteiligten Personen ist vertraglich zugesichert', wert: 'ja' },
-      { label: 'Nein oder unbekannt, die Subdienstleister-Kette ist nicht gesondert geregelt', wert: 'nein' },
-    ],
-  },
-  {
-    id: 'audit',
-    frage: '6. Gibt es eine revisionssichere Protokollierung für jede getätigte KI-Abfrage?',
-    hinweis: 'Ein lückenloser Prüfpfad weist nach, wann welche Daten verarbeitet wurden, falls Kammern, Mandanten oder Behörden Auskunft verlangen.',
-    optionen: [
-      { label: 'Ja, ein unveränderlicher Audit-Trail hält Anfragen und Verarbeitungsorte fest', wert: 'ja' },
-      { label: 'Nein, Abfragen werden nicht revisionssicher nachgewiesen oder gehen nach kurzer Zeit verloren', wert: 'nein' },
-    ],
-  },
-  {
-    id: 'richtlinie',
-    frage: '7. Gibt es eine interne Kanzlei- oder Praxis-Richtlinie und eine Belehrung des Teams?',
-    hinweis: 'Ohne verbindliche Dienstanweisung zur KI-Nutzung droht der Kanzleileitung bei Verstößen von Mitarbeitern ein Organisationsverschulden.',
-    optionen: [
-      { label: 'Ja, schriftliche Richtlinie existiert und alle Mitarbeitenden sind belehrt', wert: 'ja' },
-      { label: 'Nein, das Team nutzt KI nach eigenem Ermessen ohne formale Leitplanken', wert: 'nein' },
-    ],
-  },
-  {
-    id: 'schatten_it',
-    frage: '8. Werden private Konten oder kostenlose Standard-Accounts beruflich genutzt?',
-    hinweis: 'Privates ChatGPT, Gratis-Web-Accounts oder Microsoft-Logins ohne B2B-Vertrag unterliegen meist weder AVV noch § 203-Schutz.',
-    optionen: [
-      { label: 'Ja oder nicht ausgeschlossen, Mitarbeitende nutzen gelegentlich eigene Logins', wert: 'ja' },
-      { label: 'Nein, es werden ausnahmslos zentral verwaltete, vertraglich geprüfte B2B-Zugänge genutzt', wert: 'nein' },
-    ],
-  },
-];
+}[lang];
+
+const contactHref = localeHref('/kontakt', lang);
 ---
 
-<div data-ki-check>
+<div data-ki-check data-lang={lang}>
   <form data-ki-check-form class="space-y-8">
     {FRAGEN.map((frage) => (
       <fieldset class="border border-line bg-surface p-5 sm:p-6">
@@ -118,10 +226,10 @@ const FRAGEN: Frage[] = [
 
     <div class="flex flex-col sm:flex-row items-center gap-4">
       <button type="submit" class="knopf knopf-accent w-full sm:w-fit" data-cta="ki-check-auswerten">
-        Risiko jetzt auswerten
+        {UI_COPY.submit}
       </button>
       <span class="font-mono text-xs text-ink-faint">
-        Keine Datenübertragung: Die Prüfung erfolgt ausschließlich lokal in Ihrem Browser.
+        {UI_COPY.localNote}
       </span>
     </div>
   </form>
@@ -129,11 +237,11 @@ const FRAGEN: Frage[] = [
   <noscript>
     <div class="mt-8 border border-line bg-canvas-deep p-6">
       <p class="text-sm text-ink-soft">
-        Für die interaktive Risiko-Berechnung wird JavaScript benötigt. Sie können unsere Unterlagen und Muster-Vereinbarungen auch direkt einsehen:
+        {UI_COPY.noscriptText}
       </p>
       <div class="mt-4 flex flex-wrap gap-3">
-        <a href="/unterlagen/203-zusatzvereinbarung" class="knopf knopf-accent">Muster-Zusatzvereinbarung nach § 203 StGB</a>
-        <a href="/kontakt" class="knopf knopf-linie">Kontakt aufnehmen</a>
+        <a href="/unterlagen/203-zusatzvereinbarung" class="knopf knopf-accent">{UI_COPY.noscriptDocLabel}</a>
+        <a href={contactHref} class="knopf knopf-linie">{UI_COPY.noscriptContactLabel}</a>
       </div>
     </div>
   </noscript>
@@ -142,6 +250,9 @@ const FRAGEN: Frage[] = [
 </div>
 
 <script>
+  import type { Locale } from '../i18n/routes';
+  import { localeHref } from '../i18n/routes';
+
   interface KiCheckAntworten {
     mandantendaten: boolean;
     zusatzvereinbarung: boolean;
@@ -166,93 +277,210 @@ const FRAGEN: Frage[] = [
     befunde: Befund[];
   }
 
-  function werteAus(antworten: KiCheckAntworten): CheckErgebnis {
+  const RESULT_COPY = {
+    de: {
+      badges: {
+        rot: 'Ergebnis: Akuter Handlungsbedarf (Rot)',
+        gelb: 'Ergebnis: Mittleres Risiko (Gelb)',
+        gruen: 'Ergebnis: Geringes Risiko (Grün)',
+      },
+      findingsHeading: 'Die wichtigsten Feststellungen zu Ihren Antworten',
+      nextHeading: 'Empfohlene nächste Schritte',
+      docCta: 'Muster-Zusatzvereinbarung nach § 203 StGB ansehen',
+      contactCta: 'Fachgespräch oder Test anfragen',
+      resetBtn: 'Check wiederholen',
+      disclaimerPrefix:
+        'Hinweis: Dieser KI-Check ist eine automatisierte Selbsteinschätzung und stellt keine Rechtsberatung dar. Wir prüfen keine konkrete Sach- oder Rechtslage im Einzelfall (siehe ',
+      rdgLabel: 'RDG-Hinweis',
+      disclaimerSuffix: '). Es werden keinerlei Daten übertragen oder gespeichert.',
+    },
+    en: {
+      badges: {
+        rot: 'Result: Urgent action required (Red)',
+        gelb: 'Result: Medium risk (Yellow)',
+        gruen: 'Result: Low risk (Green)',
+      },
+      findingsHeading: 'Key findings based on your answers',
+      nextHeading: 'Recommended next steps',
+      docCta: 'View Section 203 StGB addendum template (German)',
+      contactCta: 'Request a consultation or test',
+      resetBtn: 'Repeat check',
+      disclaimerPrefix:
+        'Note: This AI check is an automated self-assessment and does not constitute legal advice. We do not evaluate specific facts or legal situations in individual cases (see ',
+      rdgLabel: 'Legal Advice Notice (German)',
+      disclaimerSuffix: '). No data is transmitted or stored.',
+    },
+  } as const;
+
+  const TEXTS = {
+    de: {
+      missing203: {
+        titel: 'Fehlende Zusatzvereinbarung nach § 203 StGB',
+        text: 'Werden vertrauliche Daten ohne schriftliche Verpflichtung nach § 203 Abs. 3/4 StGB übermittelt, liegt ein straf- und berufsrechtlich relevanter Geheimnisverrat nahe.',
+      },
+      shadowMandant: {
+        titel: 'Schatten-IT mit Mandanten- oder Patientendaten',
+        text: 'Die Eingabe von Berufsgeheimnissen über private Accounts oder kostenlose Standard-Dienste verletzt Kanzleipflichten und hebelt Schutzverträge aus.',
+      },
+      shadowWarn: {
+        titel: 'Schatten-IT durch Mitarbeiter-Accounts',
+        text: 'Auch wenn aktuell keine Klardaten eingegeben werden: Ohne zentrale Steuerung besteht ein hohes Risiko versehentlicher Eingaben.',
+      },
+      training: {
+        titel: 'Modelltraining mit Ihren Eingabedaten',
+        text: 'Wenn der Anbieter Prompts zur Modellverbesserung speichert und nutzt, können geschützte Inhalte in Antworten für Dritte reproduziert werden.',
+      },
+      drittland: {
+        titel: 'Drittstaatenübermittlung und US CLOUD Act',
+        text: 'Bei Verarbeitung in den USA können dortige Behörden Zugriff verlangen. Das kollidiert mit der strengen Verschwiegenheitspflicht deutscher Berufsgeheimnisträger.',
+      },
+      subdienstleister: {
+        titel: 'Ungeklärte Dienstleisterkette',
+        text: 'Nach § 203 Abs. 4 StGB müssen alle mitwirkenden Subunternehmer nachweisbar auf das Berufsgeheimnis verpflichtet werden.',
+      },
+      audit: {
+        titel: 'Fehlender revisionssicherer Prüfpfad',
+        text: 'Ohne manipulationssichere Protokollierung können Sie gegenüber Kammern, Mandanten oder Datenschutzbehörden nicht belegen, welche Daten geflossen sind.',
+      },
+      richtlinie: {
+        titel: 'Fehlende interne KI-Richtlinie',
+        text: 'Ohne verbindliche Kanzlei- oder Praxisanweisung und Mitarbeiterschulung droht der Leitungsebene ein persönliches Organisationsverschulden.',
+      },
+      has203: {
+        titel: 'Schriftliche § 203-Vereinbarung vorhanden',
+        text: 'Sie verfügen über die zentrale vertragliche Grundlage für die Einbeziehung mitwirkender Dienstleister nach § 203 Abs. 3 Satz 2 StGB.',
+      },
+      euOnly: {
+        titel: 'Ausschließlicher Standort in Deutschland / EU',
+        text: 'Die Datenhaltung und Inferenz bleiben im europäischen Rechtsraum geschützt vor extraterritorialen Zugriffen wie dem US CLOUD Act.',
+      },
+      noRealData: {
+        titel: 'Klare Trennung und Verzicht auf Klardaten',
+        text: 'Durch die Beschränkung auf abstrakte Fragen und feste Richtlinien minimieren Sie berufsrechtliche Berührungspunkte.',
+      },
+      rot: {
+        statusTitel: 'Akutes Berufsrechts- und Haftungsrisiko',
+        beschreibung:
+          'Ihr aktueller KI-Einsatz steht im Konflikt mit § 203 StGB und berufsrechtlichen Vorgaben. Bei der Verarbeitung vertraulicher Daten ohne § 203-Zusatzvereinbarung oder über Privat-Accounts droht der Vorwurf des unbefugten Offenbarens fremder Geheimnisse.',
+      },
+      gelb: {
+        statusTitel: 'Mittleres Risiko: Wichtige Schutzlücken vorhanden',
+        beschreibung:
+          'Grundlegende Schutzansätze sind vorhanden oder es werden bisher keine Klardaten verarbeitet. Dennoch bestehen deutliche Lücken bei Richtlinien, Drittstaatenübermittlung oder Audit-Nachweisen, die vor einer umfassenden Nutzung geschlossen werden sollten.',
+      },
+      gruen: {
+        statusTitel: 'Geringes Risiko: Berufsrechtlich solide abgesichert',
+        beschreibung:
+          'Ihre Antworten deuten auf einen verantwortungsvollen, strukturierten Umgang mit KI hin. Wesentliche Risiken wie unkontrollierte Schatten-IT oder US-Drittstaatentransfers sind adressiert.',
+      },
+    },
+    en: {
+      missing203: {
+        titel: 'Missing secrecy addendum pursuant to Section 203 StGB',
+        text: 'If confidential data is transmitted without a written obligation pursuant to Section 203(3)/(4) StGB, an unauthorized disclosure relevant under criminal and professional law is likely.',
+      },
+      shadowMandant: {
+        titel: 'Shadow IT involving client or patient data',
+        text: 'Entering professional secrets via private accounts or free standard services violates firm obligations and bypasses protective contracts.',
+      },
+      shadowWarn: {
+        titel: 'Shadow IT via employee accounts',
+        text: 'Even if no real data is currently entered: without central governance there is a high risk of accidental input.',
+      },
+      training: {
+        titel: 'Model training on your input data',
+        text: 'If the provider stores and uses prompts to improve its models, protected content may be reproduced in responses to third parties.',
+      },
+      drittland: {
+        titel: 'Third-country transfers and the US CLOUD Act',
+        text: 'When processing occurs in the US, US authorities may compel access. This conflicts with the strict statutory secrecy obligations of German regulated professions.',
+      },
+      subdienstleister: {
+        titel: 'Unverified subprocessor chain',
+        text: 'Under Section 203(4) StGB, all participating subprocessors must be demonstrably bound to professional secrecy.',
+      },
+      audit: {
+        titel: 'Missing audit-proof logging',
+        text: 'Without tamper-evident logging, you cannot prove to chambers, clients, or data protection authorities which data flowed where.',
+      },
+      richtlinie: {
+        titel: 'Missing internal AI policy',
+        text: 'Without a binding firm or practice directive and staff training, management risks personal organizational liability.',
+      },
+      has203: {
+        titel: 'Written Section 203 agreement in place',
+        text: 'You have the central contractual basis for involving external service providers pursuant to Section 203(3) sentence 2 StGB.',
+      },
+      euOnly: {
+        titel: 'Exclusive location in Germany / EU',
+        text: 'Data storage and inference remain within the European legal area, shielded from extraterritorial access such as the US CLOUD Act.',
+      },
+      noRealData: {
+        titel: 'Clear separation and avoidance of real data',
+        text: 'By restricting usage to abstract questions and enforcing firm policies, you minimize professional-law exposure.',
+      },
+      rot: {
+        statusTitel: 'Acute professional-law and liability risk',
+        beschreibung:
+          'Your current AI usage conflicts with Section 203 StGB and professional-law requirements. Processing confidential data without a Section 203 addendum or via private accounts risks allegations of unauthorized disclosure of third-party secrets.',
+      },
+      gelb: {
+        statusTitel: 'Medium risk: important protection gaps remain',
+        beschreibung:
+          'Basic safeguards are in place or no real data is currently processed. However, significant gaps remain in policies, third-country transfers, or audit trails that should be closed before broader use.',
+      },
+      gruen: {
+        statusTitel: 'Low risk: solidly safeguarded under professional law',
+        beschreibung:
+          'Your answers indicate a responsible, structured approach to AI. Key risks such as uncontrolled shadow IT or US third-country transfers are addressed.',
+      },
+    },
+  } as const;
+
+  function werteAus(antworten: KiCheckAntworten, lang: Locale): CheckErgebnis {
+    const t = TEXTS[lang];
     const befunde: Befund[] = [];
 
     if (antworten.mandantendaten && !antworten.zusatzvereinbarung) {
-      befunde.push({
-        typ: 'kritisch',
-        titel: 'Fehlende Zusatzvereinbarung nach § 203 StGB',
-        text: 'Werden vertrauliche Daten ohne schriftliche Verpflichtung nach § 203 Abs. 3/4 StGB übermittelt, liegt ein straf- und berufsrechtlich relevanter Geheimnisverrat nahe.',
-      });
+      befunde.push({ typ: 'kritisch', ...t.missing203 });
     }
 
     if (antworten.mandantendaten && antworten.schatten_it) {
-      befunde.push({
-        typ: 'kritisch',
-        titel: 'Schatten-IT mit Mandanten- oder Patientendaten',
-        text: 'Die Eingabe von Berufsgeheimnissen über private Accounts oder kostenlose Standard-Dienste verletzt Kanzleipflichten und hebelt Schutzverträge aus.',
-      });
+      befunde.push({ typ: 'kritisch', ...t.shadowMandant });
     } else if (antworten.schatten_it) {
-      befunde.push({
-        typ: 'warnung',
-        titel: 'Schatten-IT durch Mitarbeiter-Accounts',
-        text: 'Auch wenn aktuell keine Klardaten eingegeben werden: Ohne zentrale Steuerung besteht ein hohes Risiko versehentlicher Eingaben.',
-      });
+      befunde.push({ typ: 'warnung', ...t.shadowWarn });
     }
 
     if (!antworten.training) {
-      befunde.push({
-        typ: antworten.mandantendaten ? 'kritisch' : 'warnung',
-        titel: 'Modelltraining mit Ihren Eingabedaten',
-        text: 'Wenn der Anbieter Prompts zur Modellverbesserung speichert und nutzt, können geschützte Inhalte in Antworten für Dritte reproduziert werden.',
-      });
+      befunde.push({ typ: antworten.mandantendaten ? 'kritisch' : 'warnung', ...t.training });
     }
 
     if (antworten.drittland) {
-      befunde.push({
-        typ: 'warnung',
-        titel: 'Drittstaatenübermittlung und US CLOUD Act',
-        text: 'Bei Verarbeitung in den USA können dortige Behörden Zugriff verlangen. Das kollidiert mit der strengen Verschwiegenheitspflicht deutscher Berufsgeheimnisträger.',
-      });
+      befunde.push({ typ: 'warnung', ...t.drittland });
     }
 
     if (!antworten.subdienstleister && antworten.mandantendaten) {
-      befunde.push({
-        typ: 'warnung',
-        titel: 'Ungeklärte Dienstleisterkette',
-        text: 'Nach § 203 Abs. 4 StGB müssen alle mitwirkenden Subunternehmer nachweisbar auf das Berufsgeheimnis verpflichtet werden.',
-      });
+      befunde.push({ typ: 'warnung', ...t.subdienstleister });
     }
 
     if (!antworten.audit) {
-      befunde.push({
-        typ: 'warnung',
-        titel: 'Fehlender revisionssicherer Prüfpfad',
-        text: 'Ohne manipulationssichere Protokollierung können Sie gegenüber Kammern, Mandanten oder Datenschutzbehörden nicht belegen, welche Daten geflossen sind.',
-      });
+      befunde.push({ typ: 'warnung', ...t.audit });
     }
 
     if (!antworten.richtlinie) {
-      befunde.push({
-        typ: 'warnung',
-        titel: 'Fehlende interne KI-Richtlinie',
-        text: 'Ohne verbindliche Kanzlei- oder Praxisanweisung und Mitarbeiterschulung droht der Leitungsebene ein persönliches Organisationsverschulden.',
-      });
+      befunde.push({ typ: 'warnung', ...t.richtlinie });
     }
 
     if (antworten.zusatzvereinbarung && antworten.mandantendaten) {
-      befunde.push({
-        typ: 'positiv',
-        titel: 'Schriftliche § 203-Vereinbarung vorhanden',
-        text: 'Sie verfügen über die zentrale vertragliche Grundlage für die Einbeziehung mitwirkender Dienstleister nach § 203 Abs. 3 Satz 2 StGB.',
-      });
+      befunde.push({ typ: 'positiv', ...t.has203 });
     }
 
     if (!antworten.drittland) {
-      befunde.push({
-        typ: 'positiv',
-        titel: 'Ausschließlicher Standort in Deutschland / EU',
-        text: 'Die Datenhaltung und Inferenz bleiben im europäischen Rechtsraum geschützt vor extraterritorialen Zugriffen wie dem US CLOUD Act.',
-      });
+      befunde.push({ typ: 'positiv', ...t.euOnly });
     }
 
     if (!antworten.mandantendaten && !antworten.schatten_it && antworten.richtlinie) {
-      befunde.push({
-        typ: 'positiv',
-        titel: 'Klare Trennung und Verzicht auf Klardaten',
-        text: 'Durch die Beschränkung auf abstrakte Fragen und feste Richtlinien minimieren Sie berufsrechtliche Berührungspunkte.',
-      });
+      befunde.push({ typ: 'positiv', ...t.noRealData });
     }
 
     const istRot =
@@ -261,13 +489,7 @@ const FRAGEN: Frage[] = [
       (antworten.mandantendaten && !antworten.training);
 
     if (istRot) {
-      return {
-        ampel: 'rot',
-        statusTitel: 'Akutes Berufsrechts- und Haftungsrisiko',
-        beschreibung:
-          'Ihr aktueller KI-Einsatz steht im Konflikt mit § 203 StGB und berufsrechtlichen Vorgaben. Bei der Verarbeitung vertraulicher Daten ohne § 203-Zusatzvereinbarung oder über Privat-Accounts droht der Vorwurf des unbefugten Offenbarens fremder Geheimnisse.',
-        befunde,
-      };
+      return { ampel: 'rot', ...t.rot, befunde };
     }
 
     const fehlerZahl = [
@@ -281,43 +503,34 @@ const FRAGEN: Frage[] = [
     ].filter(Boolean).length;
 
     if (fehlerZahl >= 2 || (antworten.mandantendaten && (antworten.drittland || !antworten.subdienstleister || !antworten.audit))) {
-      return {
-        ampel: 'gelb',
-        statusTitel: 'Mittleres Risiko: Wichtige Schutzlücken vorhanden',
-        beschreibung:
-          'Grundlegende Schutzansätze sind vorhanden oder es werden bisher keine Klardaten verarbeitet. Dennoch bestehen deutliche Lücken bei Richtlinien, Drittstaatenübermittlung oder Audit-Nachweisen, die vor einer umfassenden Nutzung geschlossen werden sollten.',
-        befunde,
-      };
+      return { ampel: 'gelb', ...t.gelb, befunde };
     }
 
-    return {
-      ampel: 'gruen',
-      statusTitel: 'Geringes Risiko: Berufsrechtlich solide abgesichert',
-      beschreibung:
-        'Ihre Antworten deuten auf einen verantwortungsvollen, strukturierten Umgang mit KI hin. Wesentliche Risiken wie unkontrollierte Schatten-IT oder US-Drittstaatentransfers sind adressiert.',
-      befunde,
-    };
+    return { ampel: 'gruen', ...t.gruen, befunde };
   }
 
-  function renderErgebnis(root: HTMLElement, ergebnis: CheckErgebnis) {
+  function renderErgebnis(root: HTMLElement, ergebnis: CheckErgebnis, lang: Locale) {
     const panel = root.querySelector<HTMLElement>('[data-ki-check-ergebnis]');
     if (!panel) return;
+
+    const copy = RESULT_COPY[lang];
+    const kontaktHref = localeHref('/kontakt?interesse=ki-check', lang);
 
     const farbKlassen = {
       rot: {
         container: 'border-signal bg-signal-pale',
         marke: 'marke-signal',
-        badgeText: 'Ergebnis: Akuter Handlungsbedarf (Rot)',
+        badgeText: copy.badges.rot,
       },
       gelb: {
         container: 'border-premium bg-premium-pale',
         marke: 'marke-premium',
-        badgeText: 'Ergebnis: Mittleres Risiko (Gelb)',
+        badgeText: copy.badges.gelb,
       },
       gruen: {
         container: 'border-accent bg-accent-pale',
         marke: 'marke-accent',
-        badgeText: 'Ergebnis: Geringes Risiko (Grün)',
+        badgeText: copy.badges.gruen,
       },
     }[ergebnis.ampel];
 
@@ -329,7 +542,7 @@ const FRAGEN: Frage[] = [
       <p class="mt-3 text-sm text-ink leading-relaxed">${ergebnis.beschreibung}</p>
 
       <div class="mt-6 border-t border-line pt-6">
-        <p class="marginalie mb-3">Die wichtigsten Feststellungen zu Ihren Antworten</p>
+        <p class="marginalie mb-3">${copy.findingsHeading}</p>
         <ul class="space-y-3 text-sm text-ink">
           ${ergebnis.befunde
             .map(
@@ -349,22 +562,22 @@ const FRAGEN: Frage[] = [
       </div>
 
       <div class="mt-8 border-t border-line pt-6">
-        <p class="marginalie mb-3">Empfohlene nächste Schritte</p>
+        <p class="marginalie mb-3">${copy.nextHeading}</p>
         <div class="flex flex-wrap gap-3">
           <a href="/unterlagen/203-zusatzvereinbarung" class="knopf knopf-accent" data-cta="ki-check-unterlagen">
-            Muster-Zusatzvereinbarung nach § 203 StGB ansehen
+            ${copy.docCta}
           </a>
-          <a href="/kontakt?interesse=ki-check" class="knopf knopf-linie" data-cta="ki-check-kontakt">
-            Fachgespräch oder Test anfragen
+          <a href="${kontaktHref}" class="knopf knopf-linie" data-cta="ki-check-kontakt">
+            ${copy.contactCta}
           </a>
           <button type="button" class="knopf knopf-dunkel" data-ki-check-reset>
-            Check wiederholen
+            ${copy.resetBtn}
           </button>
         </div>
       </div>
 
       <p class="mt-6 font-mono text-xs text-ink-faint">
-        Hinweis: Dieser KI-Check ist eine automatisierte Selbsteinschätzung und stellt keine Rechtsberatung dar. Wir prüfen keine konkrete Sach- oder Rechtslage im Einzelfall (siehe <a href="/rdg-hinweis" class="underline hover:text-ink">RDG-Hinweis</a>). Es werden keinerlei Daten übertragen oder gespeichert.
+        ${copy.disclaimerPrefix}<a href="/rdg-hinweis" class="underline hover:text-ink">${copy.rdgLabel}</a>${copy.disclaimerSuffix}
       </p>
     `;
 
@@ -388,6 +601,7 @@ const FRAGEN: Frage[] = [
       if (root.dataset.init) return;
       root.dataset.init = 'true';
 
+      const lang: Locale = root.dataset.lang === 'en' ? 'en' : 'de';
       const form = root.querySelector<HTMLFormElement>('[data-ki-check-form]');
       if (!form) return;
 
@@ -404,8 +618,8 @@ const FRAGEN: Frage[] = [
           richtlinie: data.get('richtlinie') === 'ja',
           schatten_it: data.get('schatten_it') === 'ja',
         };
-        const ergebnis = werteAus(antworten);
-        renderErgebnis(root, ergebnis);
+        const ergebnis = werteAus(antworten, lang);
+        renderErgebnis(root, ergebnis, lang);
       });
     });
   }

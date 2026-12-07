@@ -1,0 +1,254 @@
+---
+import Site from '../layouts/Site.astro';
+import PricingCards from '@justinguese/astro-kit/PricingCards.astro';
+import SectionHeader from '@justinguese/astro-kit/SectionHeader.astro';
+import { getUi } from '../i18n/ui';
+import { localeHref, type Locale } from '../i18n/routes';
+import * as dePreise from '../lib/preise';
+import * as enPreise from '../lib/en/preise';
+import * as deAngebot from '../lib/angebot';
+import * as enAngebot from '../lib/en/angebot';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'de' } = Astro.props;
+const isEn = lang === 'en';
+const ui = getUi(lang);
+
+const preise = isEn ? enPreise : dePreise;
+const angebot = isEn ? enAngebot : deAngebot;
+const { NUTZUNGSMODELLE, SERVICE_TARIFE, tarifAlsTier } = preise;
+const { SCHRITTE, LIEFERUMFANG, PILOT_HREF, PILOT_CTA, START_HREF, START_CTA } = angebot;
+
+const title = isEn ? 'Pricing | konforme-ki.de' : 'Preise | konforme-ki.de';
+const description = isEn
+  ? 'Step 01 (Become compliant): Pay-per-Token from €3.50/1M, subscription from €29/month, Compliance €290/month. Step 02/03 (Your own model): Pilot program on request.'
+  : 'Schritt 01 (Konform werden): Pay-per-Token ab €3,50/Mio., Abo ab €29/Monat, Compliance €290/Monat. Schritt 02/03 (Eigenes Modell): Pilotprojekt auf Anfrage.';
+
+const schluesselLabels: Record<string, string> = isEn
+  ? {
+      modellgewichte: 'Model weights',
+      basismodell_lizenz: 'Base model license',
+      eval_bericht: 'Eval report',
+      trainingsprotokoll: 'Training log',
+      betrieb: 'Hosting',
+    }
+  : {
+      modellgewichte: 'Modellgewichte',
+      basismodell_lizenz: 'Basismodell-Lizenz',
+      eval_bericht: 'Eval-Bericht',
+      trainingsprotokoll: 'Trainingsprotokoll',
+      betrieb: 'Betrieb',
+    };
+
+const copy = isEn
+  ? {
+      topEyebrow: 'Pricing · 3 Steps',
+      topTitle: 'Become compliant first. Then get your own model.',
+      topLead:
+        'Step 01 (Become compliant) has fixed pricing — from 5M free test tokens and the €39 dossier to the Compliance subscription. Step 02 (Your own model) and Step 03 (Keep it) are currently available through our pilot program on request.',
+      usageEyebrow: 'Step 01 · Become compliant · Usage model',
+      usageTitle: 'How you pay for tokens.',
+      usageLead:
+        'Your existing AI calls run through our German gateway — simply swapping the base_url is enough. Both subscriptions and Pay-per-Token apply to Pillar 1 (EU provider auto-routing); for Pillar 2 or 3 see the notes below.',
+      complianceEyebrow: 'Step 01 · Become compliant · Audit trail & clearance',
+      complianceTitle: 'Compliance add-on.',
+      complianceLead:
+        'The fee covers the audit trail, exports and underlying agreements — DPA, Section 203 documentation and hash-chained audit trail from day 1.',
+      pilotEyebrow: 'Step 02 & 03 · Your own model & Keep it',
+      pilotTitle: 'Pilot program · on request',
+      pilotLead:
+        'From your tasks, your data and your approved examples (only with explicit opt-in), we train a small, open model in the EU — evaluated on your own test cases, hosted on German hardware or delivered as weights for download.',
+      pilotBadge: 'Pilot program',
+      pilotCardTitle: 'Your own model & hosting',
+      pilotPrice: 'on request',
+      pilotNote:
+        'We currently take on a small number of pilot projects so we can support evaluation and integration personally. No in-house ML team is needed. If the model does not keep up on your test cases, you stay on the large model — and compliant.',
+      bottomText:
+        'Your AI bill becomes your own AI — start with Step 01 or request a pilot project.',
+      contactLabel: 'Contact us',
+    }
+  : {
+      topEyebrow: 'Preise · 3 Schritte',
+      topTitle: 'Erst konform werden. Dann Ihr eigenes Modell.',
+      topLead:
+        'Schritt 01 (Konform werden) hat feste Preise — von kostenlosen 5 Mio. Test-Token über das €39-Dossier bis zum Compliance-Abo. Schritt 02 (Eigenes Modell) und Schritt 03 (Behalten) laufen aktuell im Pilotprogramm auf Anfrage.',
+      usageEyebrow: 'Schritt 01 · Konform werden · Nutzungsmodell',
+      usageTitle: 'Wie Sie für Token zahlen.',
+      usageLead:
+        'Ihre bestehenden KI-Aufrufe laufen über unser deutsches Gateway — ein Austausch der base_url genügt. Beide Abos und Pay-per-Token gelten für Säule 1 (EU-Anbieter-Autorouting); für Säule 2 oder 3 siehe die Hinweise weiter unten.',
+      complianceEyebrow: 'Schritt 01 · Konform werden · Nachweis & Freigabe',
+      complianceTitle: 'Compliance-Erweiterung.',
+      complianceLead:
+        'Der Aufschlag finanziert die Prüfspur, die Exporte und die Vereinbarungen darüber — AVV, §203-Unterlagen und hash-verketteten Nachweis ab Tag 1.',
+      pilotEyebrow: 'Schritt 02 & 03 · Eigenes Modell & Behalten',
+      pilotTitle: 'Pilotprojekt · auf Anfrage',
+      pilotLead:
+        'Aus Ihren Aufgaben, Ihren Daten und Ihren freigegebenen Beispielen (nur nach ausdrücklichem Opt-in) trainieren wir in der EU ein kleines, offenes Modell — geprüft auf Ihren eigenen Testfällen, betrieben auf deutscher Hardware oder als Gewichte zum Download.',
+      pilotBadge: 'Pilotprogramm',
+      pilotCardTitle: 'Eigenes Modell & Betrieb',
+      pilotPrice: 'auf Anfrage',
+      pilotNote:
+        'Wir nehmen aktuell wenige Pilotprojekte an, weil wir Auswertung und Integration persönlich begleiten. Ein eigenes ML-Team ist nicht nötig. Hält das Modell auf Ihren Testfällen nicht mit, bleiben Sie beim großen Modell — und konform.',
+      bottomText:
+        'Aus Ihrer KI-Rechnung wird Ihre eigene KI — starten Sie mit Schritt 01 oder fragen Sie ein Pilotprojekt an.',
+      contactLabel: 'Kontakt aufnehmen',
+    };
+---
+
+<Site title={title} description={description} lang={lang}>
+  <section class="py-14 sm:py-20 border-b border-line">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        as="h1"
+        eyebrow={copy.topEyebrow}
+        title={copy.topTitle}
+        lead={copy.topLead}
+        size="lg"
+      />
+      <div class="mt-8 grid sm:grid-cols-3 gap-4">
+        {SCHRITTE.map((schritt) => (
+          <div class="border border-line bg-surface p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs uppercase tracking-wider text-ink-faint">{ui.common.step} {schritt.nummer}</span>
+              <span class:list={['marke', schritt.status === 'verfuegbar' ? 'marke-accent' : 'marke-neutral']}>
+                {schritt.status === 'verfuegbar' ? ui.common.available : ui.common.pilot}
+              </span>
+            </div>
+            <p class="mt-2 font-display font-bold text-ink">{schritt.titel}</p>
+            <p class="mt-1 font-mono text-sm text-accent">{schritt.preis}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow={copy.usageEyebrow}
+        title={copy.usageTitle}
+        lead={copy.usageLead}
+        size="md"
+        class="mb-8"
+      />
+      <PricingCards tiers={NUTZUNGSMODELLE.map(tarifAlsTier)} />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20 border-b border-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow={copy.complianceEyebrow}
+        title={copy.complianceTitle}
+        lead={copy.complianceLead}
+        size="md"
+        class="mb-8"
+      />
+      <PricingCards tiers={SERVICE_TARIFE.map(tarifAlsTier)} />
+    </div>
+  </section>
+
+  <section id="pilotprojekt" class="py-16 sm:py-20 border-b border-line bg-canvas-deep">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        eyebrow={copy.pilotEyebrow}
+        title={copy.pilotTitle}
+        lead={copy.pilotLead}
+        size="md"
+      />
+      <div class="mt-8 border border-line bg-surface p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-5">
+          <div>
+            <span class="marke marke-neutral">{copy.pilotBadge}</span>
+            <h3 class="mt-3 font-display text-2xl font-bold text-ink">{copy.pilotCardTitle}</h3>
+          </div>
+          <p class="font-display text-3xl font-bold text-accent">{copy.pilotPrice}</p>
+        </div>
+        <ul class="mt-6 grid sm:grid-cols-2 gap-3 text-sm text-ink-soft">
+          {LIEFERUMFANG.map((punkt) => (
+            <li class="border border-line bg-canvas px-4 py-3">
+              <span class="block font-mono text-xs uppercase tracking-wider text-ink-faint">
+                {schluesselLabels[punkt.schluessel] ?? punkt.schluessel}
+              </span>
+              <span class="mt-1 block text-ink">{punkt.wert}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-sm text-ink-soft leading-relaxed">
+          {copy.pilotNote}
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <a href={PILOT_HREF} class="knopf knopf-accent" data-cta="preise-pilot">
+            {PILOT_CTA}
+          </a>
+          <a href={START_HREF} class="knopf knopf-linie" data-cta="preise-start">
+            {START_CTA}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 article-body">
+      {isEn ? (
+        <>
+          <h2>Frequently asked questions on pricing</h2>
+
+          <h3>What happens when I use up the 5M free tokens?</h3>
+          <p>We notify you before any charges occur. There is no automatic billing without your confirmation.</p>
+
+          <h3>How does the chosen pillar affect pricing?</h3>
+          <p>Pillar 1 (EU provider auto-routing) is included in the Pay-per-Token and subscription pricing above. Pillar 2 (DataFortress.cloud GmbH, shared servers) carries an additional fee on request. Pillar 3 (dedicated, in your data center) is always part of an onboarding scoping call — the hardware and its location are too individual for a fixed list price.</p>
+
+          <h3>Can the Compliance plan be cancelled monthly?</h3>
+          <p>Yes. Details are set out in our <a href="/agb">Terms (German)</a>.</p>
+
+          <h3>Why is Onboarding a price range?</h3>
+          <p>The effort depends on how many channels you want to integrate, whether Pillar 3 is required, and what your existing system landscape looks like. After a brief initial call, we provide a fixed quote.</p>
+
+          <h3>Can I start with Step 01 without replacing my existing AI solution?</h3>
+          <p>Yes. Your existing calls run through our German gateway — you only change the <code>base_url</code>. Content is only stored or used for later training if you explicitly approve it via opt-in.</p>
+
+          <h3>Why does the pilot program (Step 02 &amp; 03) not have a fixed list price?</h3>
+          <p>The effort depends on your specific task, your test cases and your preferred hosting setup (with us on German hardware or as a download for your own server). We currently accept only a small number of pilot projects and align on scope in a call beforehand.</p>
+        </>
+      ) : (
+        <>
+          <h2>Häufige Fragen zu den Preisen</h2>
+
+          <h3>Was passiert, wenn ich die 5 Mio. Freitoken aufbrauche?</h3>
+          <p>Wir informieren Sie, bevor Kosten entstehen. Es gibt keine automatische Abbuchung ohne Ihre Bestätigung.</p>
+
+          <h3>Wie wirkt sich die gewählte Säule auf den Preis aus?</h3>
+          <p>Säule 1 (EU-Anbieter-Autorouting) ist im Pay-per-Token- und Abo-Preis oben enthalten. Säule 2 (DataFortress.cloud GmbH, geteilte Server) ist ein Aufpreis auf Anfrage. Säule 3 (dediziert, in Ihrem Rechenzentrum) ist immer Teil eines Onboarding-Gesprächs — die Hardware und ihr Standort sind zu individuell für einen festen Listenpreis.</p>
+
+          <h3>Ist der Compliance-Tarif monatlich kündbar?</h3>
+          <p>Ja. Details regelt unsere <a href="/agb">AGB</a>.</p>
+
+          <h3>Warum ist das Onboarding eine Preisspanne?</h3>
+          <p>Der Aufwand hängt davon ab, wie viele Kanäle Sie integrieren möchten, ob Säule 3 gewünscht ist und wie Ihre bestehende Systemlandschaft aussieht. Nach einem kurzen Erstgespräch nennen wir Ihnen einen Festpreis.</p>
+
+          <h3>Kann ich mit Schritt 01 starten, ohne meine bestehende KI-Lösung zu ersetzen?</h3>
+          <p>Ja. Ihre bestehenden Aufrufe laufen über unser deutsches Gateway — Sie ändern nur die <code>base_url</code>. Inhalte werden nur dann gespeichert oder für ein späteres Training verwendet, wenn Sie dies ausdrücklich per Opt-in freigeben.</p>
+
+          <h3>Warum hat das Pilotprogramm (Schritt 02 &amp; 03) keinen festen Listenpreis?</h3>
+          <p>Der Aufwand hängt von Ihrer konkreten Aufgabe, Ihren Testfällen und dem gewünschten Betrieb (bei uns auf deutscher Hardware oder als Download für Ihren eigenen Server) ab. Wir nehmen aktuell wenige Pilotprojekte an und klären den Rahmen vorab im Gespräch.</p>
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="py-14 border-t border-line bg-canvas-deep text-center">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="text-ink-soft">{copy.bottomText}</p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-4">
+        <a href={PILOT_HREF} class="knopf knopf-accent" data-cta="preise-abschluss-pilot">{PILOT_CTA}</a>
+        <a href={localeHref('/kontakt', lang)} class="knopf knopf-linie" data-cta="preise-abschluss-kontakt" data-contact-cta="preise">{copy.contactLabel}</a>
+      </div>
+    </div>
+  </section>
+</Site>
