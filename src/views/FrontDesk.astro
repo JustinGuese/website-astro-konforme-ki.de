@@ -15,29 +15,99 @@ import { BOOKING_URL, site } from '../config/site';
 import foto from '../assets/justin-guese.png';
 import '../styles/landing.css';
 
-const kontakt = '/en/contact?interesse=frontdesk';
+type Vertical = 'trades' | 'practices' | 'law';
+const { vertical = 'trades' } = Astro.props as { vertical?: Vertical };
 
-const title = 'AI front desk for plumbers, roofers and trades | konforme-ki.de';
-const description =
-  'Stop losing customers to unanswered calls. An AI front desk that picks up, answers and books, day or night. For plumbers, roofers and other trades.';
+// Ein Gerüst, drei Zielgruppen. Jede Variante nennt nur, was auch `trades` nennt:
+// Anruf nimmt der Front desk an, beantwortet, bucht, nimmt sonst eine Nachricht.
+// Bewusst KEINE Aussagen zu HIPAA, Schweigepflicht, Mandatsgeheimnis oder anderen
+// Compliance-Themen: dazu liegt keine geprüfte Antwort vor (Entscheidung 2026-12-12).
+const varianten = {
+  trades: {
+    kontakt: '/en/contact?interesse=frontdesk',
+    title: 'AI front desk for plumbers, roofers and trades | konforme-ki.de',
+    description:
+      'Stop losing customers to unanswered calls. An AI front desk that picks up, answers and books, day or night. For plumbers, roofers and other trades.',
+    pfad: '/en/',
+    kicker: 'For plumbers, roofers and other trades',
+    h1: 'Stop losing customers to <em>unanswered calls.</em>',
+    note: 'Stop losing customers to unanswered calls.',
+    probleme: [
+      {
+        titel: 'Calls ring out.',
+        szene: 'You are under a sink or up on a roof. The phone rings, nobody picks up, and the caller can try the next company on the list.',
+        antwort: 'The front desk picks up while you keep working.',
+      },
+      {
+        titel: 'Booking on a phone is a hassle.',
+        szene: 'Finding a free slot and typing an address with one hand, between jobs, in work gloves.',
+        antwort: 'The caller books during the call.',
+      },
+      {
+        titel: 'Questions arrive at 10pm.',
+        szene: 'Do you cover my area? Can someone come this week? By morning, they may have asked somebody else.',
+        antwort: 'It answers at 10pm, not the next day.',
+      },
+    ],
+  },
+  practices: {
+    kontakt: '/en/contact?interesse=frontdesk',
+    title: 'AI front desk for medical and dental practices | konforme-ki.de',
+    description:
+      'When the front desk is busy, at lunch or closed, the phone still gets answered. An AI front desk that picks up, answers and books appointments.',
+    pfad: '/en/practices/',
+    kicker: 'For medical and dental practices',
+    h1: 'Your team stays with the patient. <em>The phone still gets answered.</em>',
+    note: 'The phone still gets answered when your desk cannot.',
+    probleme: [
+      {
+        titel: 'Calls ring out at lunch.',
+        szene: 'The front desk is checking someone in, the hygienist is mid-treatment, and the phone rings. A new patient trying to book gets voicemail and may ring the next practice on the list.',
+        antwort: 'The front desk picks up when your desk cannot.',
+      },
+      {
+        titel: 'Booking takes a person.',
+        szene: 'Finding a free slot and taking details takes someone off whatever they are already doing.',
+        antwort: 'The caller books during the call.',
+      },
+      {
+        titel: 'Calls come after you close.',
+        szene: 'People look for an appointment in the evening. By the next morning they may have asked somebody else.',
+        antwort: 'It answers after close, not the next day.',
+      },
+    ],
+  },
+  law: {
+    kontakt: '/en/contact?interesse=frontdesk',
+    title: 'AI front desk for law firms | konforme-ki.de',
+    description:
+      'When everyone is in a meeting or the office is closed, the phone still gets answered. An AI front desk that picks up, answers and books consultations.',
+    pfad: '/en/law-firms/',
+    kicker: 'For law firms',
+    h1: 'New enquiries do not wait for a diary gap. <em>The front desk answers.</em>',
+    note: 'The office line gets answered when nobody is free.',
+    probleme: [
+      {
+        titel: 'Enquiries ring out.',
+        szene: 'The lawyer is in a meeting, the receptionist has left, and the office line rings. A possible new client tries the next firm.',
+        antwort: 'The front desk picks up when nobody is free.',
+      },
+      {
+        titel: 'Booking is back and forth.',
+        szene: 'Finding a time that works for a consultation takes calls, emails and a diary check.',
+        antwort: 'The caller books during the call.',
+      },
+      {
+        titel: 'Calls come after 5pm.',
+        szene: 'People ring when their day is over. By the next morning they may have asked somebody else.',
+        antwort: 'It answers in the evening, not the next day.',
+      },
+    ],
+  },
+} as const;
 
-const probleme = [
-  {
-    titel: 'Calls ring out.',
-    szene: 'You are under a sink or up on a roof. The phone rings, nobody picks up, and the caller can try the next company on the list.',
-    antwort: 'The front desk picks up while you keep working.',
-  },
-  {
-    titel: 'Booking on a phone is a hassle.',
-    szene: 'Finding a free slot and typing an address with one hand, between jobs, in work gloves.',
-    antwort: 'The caller books during the call.',
-  },
-  {
-    titel: 'Questions arrive at 10pm.',
-    szene: 'Do you cover my area? Can someone come this week? By morning, they may have asked somebody else.',
-    antwort: 'It answers at 10pm, not the next day.',
-  },
-];
+const v = varianten[vertical];
+const { kontakt, title, description, probleme } = v;
 
 const zweifel = [
   {
@@ -63,12 +133,12 @@ const zweifel = [
   lang="en"
   title={title}
   description={description}
-  sticky={{ href: BOOKING_URL, cta: 'sticky', note: 'Stop losing customers to unanswered calls.', label: 'Book a call', hideNear: ['hero', 'abschluss'] }}
+  sticky={{ href: BOOKING_URL, cta: 'sticky', note: v.note, label: 'Book a call', hideNear: ['hero', 'abschluss'] }}
 >
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    url: `${site.url}/en/`,
+    url: `${site.url}${v.pfad}`,
     name: site.name,
     inLanguage: 'en-US',
     publisher: { '@type': 'Organization', name: site.name },
@@ -76,8 +146,8 @@ const zweifel = [
 
   <section id="hero" class="lp-hero">
     <div class="lp-rahmen">
-      <p class="lp-kicker">For plumbers, roofers and other trades</p>
-      <h1 class="lp-h1">Stop losing customers to <em>unanswered calls.</em></h1>
+      <p class="lp-kicker">{v.kicker}</p>
+      <h1 class="lp-h1" set:html={v.h1} />
       <p class="lp-lead">An AI front desk that picks up, answers and books, day or night.</p>
       <div class="lp-knoepfe">
         <a href={BOOKING_URL} class="knopf knopf-accent" data-cta="hero-book">Book a call</a>
@@ -145,7 +215,7 @@ const zweifel = [
 
   <CtaBand
     id="abschluss"
-    title="Stop losing customers to unanswered calls."
+    title={v.note}
     body="Tell us how calls reach you today, and we will show you what the front desk does with them."
     cta={{ label: 'Book a call', href: BOOKING_URL, track: 'abschluss-book' }}
     secondary={{ label: 'Contact us', href: kontakt, track: 'abschluss-contact' }}

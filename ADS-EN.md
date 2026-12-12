@@ -1,7 +1,7 @@
 # ADS-EN.md — Meta campaign for the AI front desk (`/en/`)
 
 Written 2026-12-12. Markets: US, Canada, UK, Australia. Landing page: `https://konforme-ki.de/en/`.
-Status: copy ready. Nothing is staged or running in Meta yet.
+Status (2026-12-12): staged as a **paused draft** in ad account `929229471945003`, nothing live. Campaign `120253298121290374` (Leads, €10/day, campaign-level budget), ad set `120253298121930374` (US/CA/GB/AU, Facebook feed/stories/reels only, optimised on pixel `Lead`), ads A1–A5 staged. Ads A6/A7 are not staged yet. Tracking fix and cal.com webhook are live (section 6).
 
 German ads live in `ADS.md` and sell the old positioning. This file is the English front-desk campaign only.
 Rule from `ADS.md` still applies: an ad may only claim what `/en/` claims. Sources are in section 2.
@@ -22,7 +22,7 @@ Why this segment and not another:
 | Calls are urgent (burst pipe, no heat, storm leak, power out) | The caller dials the next company instead of leaving a message. |
 | Demand arrives outside office hours | A receptionist cannot staff 10 pm. The front desk can. |
 | Job values are high compared with one phone call | One recovered call can pay for the service. (No figures quoted in ads: we do not have real ones.) |
-| They are on Facebook in the evening, age roughly 35 to 60 | The right audience for Meta, and unlike dentists they have no HIPAA problem. |
+| They are on Facebook in the evening, age roughly 35 to 60 | The right audience for Meta. |
 
 **Ranked trades for the first test:** plumbers and drain, roofers, heating/cooling, electricians, garage door and locksmith.
 Each gets its own ad, because "very specialized" means the viewer sees their own job in the first line.
@@ -30,7 +30,7 @@ Each gets its own ad, because "very specialized" means the viewer sees their own
 **Added 2026-12-12 (your call):** medical and dental practices, and law firms. Same pain, different scene: the front desk is busy checking someone in, or the lawyer is in a meeting, and a new patient or a possible new client gets a ringing phone.
 - **Practices** have a human front desk already. The pitch is lunch hour, after close and the moments it is busy, not "you have nobody".
 - **Law firms**: the pain is intake calls arriving while the lawyer is in court or on another call. This is the front-desk pitch, not the `/en/client-files` AI-on-client-files pitch.
-- **Both need their own landing page.** `/en/` says "For plumbers, roofers and other trades". A practice owner who lands there bounces, which costs money and lowers the ad's quality ranking. A practice owner's first question is HIPAA and a lawyer's is confidentiality; `/en/` has no answer to either. See section 6.
+- **Both need their own landing page.** `/en/` says "For plumbers, roofers and other trades". A practice owner who lands there bounces, which costs money and lowers the ad's quality ranking. The pages `/en/practices/` and `/en/law-firms/` exist since 2026-12-12 (same `FrontDesk.astro`, `vertical` prop). They make no HIPAA, confidentiality or other compliance claim, in either direction. See section 6.
 
 **Not yet:**
 - Accountants: that is `/en/client-files`, a different pitch and a different campaign.
@@ -57,7 +57,7 @@ Every claim, with where it is true on the landing page.
 | A small German company, and you talk to the founder when you book | Who is behind it |
 | Hear it pick up on a 30-minute call | "Hear it before you decide" |
 
-**Never in an ad:** a price, a demo number, a testimonial, a compliance badge, a missed-call statistic, a dollar figure for a lost job, a customer name, "HIPAA", or any privacy/IP angle (that lives on `/en/client-files`).
+**Never in an ad:** a price, a demo number, a testimonial, a compliance badge, a missed-call statistic, a dollar figure for a lost job, a customer name, any mention of HIPAA or other compliance, or any privacy/IP angle (that lives on `/en/client-files`).
 **Unverified, on the user's word:** that booking works end to end today. The phone-automation code only takes messages. Confirm before spend.
 
 **What we are against (categories only, no brands):** voicemail does not book anyone; a receptionist does not work at 10 pm; a missed call is a lost job.
@@ -208,7 +208,7 @@ Emergencies don't keep your office hours.
 
 ## 4b. Copy: practices and law firms (added 2026-12-12)
 
-Not run until each has a landing page that fits (section 6). Neither ad mentions HIPAA, privilege, confidentiality or any compliance claim, because `/en/` makes none and we have no verified answer. They also avoid anything about a patient's or client's situation: the scene is the phone and the desk, not the person calling.
+Landing pages `/en/practices/` and `/en/law-firms/` exist (built 2026-12-12). Neither ad mentions HIPAA, privilege, confidentiality or any compliance claim, because `/en/` makes none and we have no verified answer. They also avoid anything about a patient's or client's situation: the scene is the phone and the desk, not the person calling.
 
 ### Headlines
 
@@ -411,24 +411,20 @@ State before: pixel `1590666016030768` had 10 PageViews and 1 `Contact` in 28 da
 | Click on a Book/Contact button | `CtaClick` (custom), `Contact` for `data-contact-cta` links | Browser pixel, after cookie accept | Browser identity |
 | Page views | `PageView` | Browser pixel, after cookie accept | Browser identity |
 
-Code changes, all passing tests (462 funnel tests, ruff, `astro check`), **not committed or deployed**:
+Code changes, all passing tests (462 funnel tests, ruff, `astro check`), **committed and deployed 2026-12-12**:
 - funnel API: new `routes_calcom.py` (verifies cal.com's HMAC signature, reports the booking), `fbc` rebuilt from `ad_click_id` in `attribution.py`, `sites.yaml` (`kontakt` → `Lead`, new `calcom:` block), docs.
 - site: `Kontakt.astro` browser event `Contact` → `Lead`, `AGENTS.md`.
 
-Needs you, once the funnel API is deployed:
-1. A secret `KONFORME_CALCOM_WEBHOOK_SECRET` in the cluster's `funnel-secrets`.
-2. In cal.com → Settings → Developer → Webhooks → New: subscriber URL `https://ecommerce-api.datafortress.cloud/v1/calcom/konforme-ki`, trigger `Booking created`, the same secret. Use Cal.com's "Ping test": a 200 with `{"status":"ignored"}` means the signature check passes.
-3. One real test booking and one real test form, then look at Test Events / Events Manager.
+**Done 2026-12-12:** `KONFORME_CALCOM_WEBHOOK_SECRET` is in the cluster's `funnel-secrets`; the route answers 401 to an unsigned request and 200 `{"status":"ignored"}` to a signed ping; the cal.com webhook (trigger `Booking created`, ping test 200) is created in the account. **Still to do:** one real test booking and one real test form, then check Test Events / Events Manager.
 
 **Honest limits:**
 - **A booking matches on email only.** Cal.com's servers make the call, so there is no click id or browser identity to send. People who book with a work address that is not their Facebook email will not be matched, so Meta will see fewer bookings than happen. Form conversions are better matched.
 - **Consent is unchanged.** The browser pixel still waits for the cookie banner (Consent Mode v2 is load-bearing on this site). Server events do not wait. I did not make the banner region-aware: that is a legal call about your own visitors in the UK, and the site sells compliance. Say so if you want it.
-- **Learning needs volume.** Meta wants about 50 conversions per ad set per week to leave the learning phase. At €20 a day this campaign will not get there, and the data will be noisy. One ad set helps. A higher budget helps more.
+- **Learning needs volume.** Meta wants about 50 conversions per ad set per week to leave the learning phase. At €10 a day this campaign will not get there, and the data will be noisy. One ad set helps. A higher budget helps more.
 - **No optimisation history exists.** The first days run on Meta's guess. Expect weak delivery until `Lead` events accumulate.
 
 **Landing pages.** `/en/` is clean (no restricted content) and the right page for the five trades. The cookie banner is the EU style and shows to US, UK and AU visitors too.
-- Ads 6 and 7 need `/en/practices/` and `/en/law-firms/`, which do not exist yet. I would build them from `FrontDesk.astro` with a `vertical` prop: same structure, the vertical's own scene and FAQ.
-- **The practices page needs your HIPAA answer first.** Every US practice owner will ask. I will not write one for you, and "talk to us" is the only honest line until you give me a real one. The law page needs the same for confidentiality.
+- `/en/practices/` and `/en/law-firms/` are built from `FrontDesk.astro` with a `vertical` prop: the vertical's own scenes, shared FAQ. They say nothing about HIPAA, privilege or confidentiality. A practice or law-firm owner may still ask; the answer is a call with you, not a claim on the page.
 
 **Advertiser verification:** the US and Australia usually need a verified advertiser and payer on the ad set (error 3858634). If staging fails with that, retry with the candidate IDs from the error.
 

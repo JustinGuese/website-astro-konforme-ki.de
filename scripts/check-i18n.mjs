@@ -377,7 +377,7 @@ function main() {
   }
 
   // The two home pages are not translations of each other.
-  for (const route of ['/', '/en/', '/en/client-files']) {
+  for (const route of ['/', '/en/', '/en/practices', '/en/law-firms', '/en/client-files']) {
     const file = routeToDistFile(distDir, route);
     if (!fs.existsSync(file)) {
       addError(route, 'Missing HTML file');
