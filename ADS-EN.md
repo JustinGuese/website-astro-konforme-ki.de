@@ -1,7 +1,7 @@
 # ADS-EN.md — Meta campaign for the AI front desk (`/en/`)
 
 Written 2026-12-12. Markets: US, Canada, UK, Australia. Landing page: `https://konforme-ki.de/en/`.
-Status (2026-12-12): staged as a **paused draft** in ad account `929229471945003`, nothing live. Campaign `120253298121290374` (Leads, €10/day, campaign-level budget), ad set `120253298121930374` (US/CA/GB/AU, Facebook feed/stories/reels only, optimised on pixel `Lead`), ads A1–A5 staged. Ads A6/A7 are not staged yet. Tracking fix and cal.com webhook are live (section 6).
+Status (2026-12-12): staged as a **paused draft** in ad account `929229471945003`, nothing live. Campaign `120253298121290374` (Leads, €10/day, campaign-level budget), ad set `120253298121930374` (US/CA/GB/AU, Facebook feed/stories/reels only, optimised on pixel `Lead`), ads A1–A7 staged and validated (images are 1080×1350 "missed call" lock-screen cards). To go live: publish the campaign with `ads_activate_entity` (publishing spends money). Tracking fix and cal.com webhook are live (section 6).
 
 German ads live in `ADS.md` and sell the old positioning. This file is the English front-desk campaign only.
 Rule from `ADS.md` still applies: an ad may only claim what `/en/` claims. Sources are in section 2.
