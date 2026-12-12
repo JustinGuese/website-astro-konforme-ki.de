@@ -381,12 +381,17 @@ const copy = {
   </script>
 
   {/*
-    `metaEvent: 'Contact'` muss zum serverseitigen Event in `sites.yaml`
-    (kontakt -> Contact) passen. Meta dedupliziert über Name UND event_id
-    gemeinsam: ohne den Namen zählt dieselbe Einsendung nicht doppelt, sondern
-    als zwei verschiedene Conversions — ein Lead aus dem Browser und ein
+    `metaEvent: 'Lead'` muss zum serverseitigen Event in `sites.yaml`
+    (kontakt -> Lead) passen. Meta dedupliziert über Name UND event_id
+    gemeinsam: passen die Namen nicht, zählt dieselbe Einsendung nicht doppelt,
+    sondern als zwei verschiedene Conversions — ein Lead aus dem Browser und ein
     Contact vom Server. Das sieht in Events Manager plausibel aus und fällt
     darum schwerer auf als eine verdoppelte Zahl.
+
+    Seit 2026-12-12 `Lead` statt `Contact`: Das Formular ist die Pilot- und
+    Front-Desk-Anfrage, also die Conversion, auf die die Anzeigen optimieren.
+    `Contact` feuert bereits bei jedem Klick auf einen `data-contact-cta`-Link
+    (kit: FunnelTracking) und würde Klicks mit Einsendungen vermischen.
   */}
   <ConversionTracking states={[
     {
@@ -394,7 +399,7 @@ const copy = {
       revealId: 'sent-banner',
       event: 'kontakt',
       label: 'Contact Form Submission',
-      metaEvent: 'Contact',
+      metaEvent: 'Lead',
     },
   ]} />
 </Site>
