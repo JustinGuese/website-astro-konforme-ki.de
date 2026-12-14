@@ -6,6 +6,27 @@
 > the company or the proof trail. _Nachweis_ is now exclusively the noun, which is what
 > makes it the strongest word on the site. Never reintroduce it as an absender.
 
+## Status 2026-12-14 — Meta Ads live, DE+EN, check again tomorrow
+
+**Live campaigns (all €10.00/day, Ad account "John" 929229471945003, pixel `1590666016030768`):**
+
+| Campaign | Product | Audience/geo | Status |
+|---|---|---|---|
+| "AI Front Desk \| Trades + Practices + Law \| US CA UK AU \| Lead" | unrelated product (AI phone receptionist) | US/CA/UK/AU | ACTIVE, running since 2026-12-12, low volume so far |
+| DE "Schritt 1 Nachweis-Gateway" (`120253316207160374`) | Step 1 compliance gateway (`konform werden`) | Germany, Kanzlei/Steuerberater/Arztpraxis | ACTIVE, launched today |
+| DE "Eigenes-Modell-Pilot Schritt 2+3" (`120253316207280374`) | Step 2+3 custom-model pilot | Germany, Geschäftsführer/CTO | ACTIVE, launched today |
+| EN "become-compliant 2026-12 — Step 1 Nachweis-Gateway" (`120253316320980374`) | EN sibling of Step 1, same product/geo | Germany, law firms/tax advisors/medical practices (EN copy) | ACTIVE, launched today |
+| EN "own-your-model-pilot 2026-12 — Step 2+3" (`120253316322010374`) | EN sibling of Step 2+3 | Germany, CEO/CTO (EN copy) | ACTIVE, launched today |
+
+Total new-positioning spend run-rate: **4 campaigns × €10/day = €40/day (~€1,200/mo)**, on top of AI Front Desk's own budget. All 4 new campaigns were built same-session, DE first then EN immediately after per the "always keep DE/EN in sync" rule — no performance data yet, literally launched today.
+
+**What to watch, not act on yet:**
+- Too early to judge any of the 4 new campaigns — zero/near-zero impressions as of launch. Give it 1–2 weeks before pruning or adding creative.
+- **Flagged risk, not yet confirmed:** the CEO/CTO "own your model" pilot campaigns (DE + EN) may underperform — this account's own historical data showed regulated-profession framing (§203 StGB) beating CTO/technical-buyer framing by a lot (10.25% CTR vs 1.31% CTR, Sept 2026). A bespoke, contact-us, priced-on-request pilot product is also often a better fit for LinkedIn/direct outbound than cold Meta feed ads aimed at job titles. Watch this pair first if anything needs reallocating.
+- No new ad creative recommended right now — adding more variants before any CTR/lead data exists would be guessing, not iterating.
+
+**Next check-in:** tomorrow — pull CTR/CPL across all 5 campaigns and decide prune vs. hold.
+
 ## Repositionierung 2026-12-01 — erst konform, dann eigenes Modell
 
 > **Supersedes the 2026-09-15 §203 repositioning and the 2026-08-26 nine selling points
