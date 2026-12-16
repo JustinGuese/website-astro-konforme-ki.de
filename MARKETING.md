@@ -6,6 +6,31 @@
 > the company or the proof trail. _Nachweis_ is now exclusively the noun, which is what
 > makes it the strongest word on the site. Never reintroduce it as an absender.
 
+## Status 2026-12-16 — first real CTR/lead data, 3 leads followed up, harvey CPU incident resolved
+
+**Meta Ads — CTR since launch (2 days, Dec 14→16), same 4 campaigns + AI Front Desk for reference:**
+
+| Campaign | Spend | Impr. | Clicks | CTR | Leads |
+|---|---|---|---|---|---|
+| DE Schritt 1 (Nachweis-Gateway) | €35.26 | 532 | 45 | **8.46%** | 3 |
+| DE Eigenes-Modell-Pilot (Schritt 2+3) | €27.62 | 637 | 46 | **7.22%** | 0 |
+| EN become-compliant (Step 1) | €37.05 | 444 | 47 | **10.59%** | 0 |
+| EN own-your-model-pilot (Step 2+3) | €38.76 | 463 | 40 | **8.64%** | 0 |
+| AI Front Desk (unrelated, reference) | €42.00 | 1,416 | 31 | 2.19% | — |
+
+All 4 new campaigns beat the old best (6.53%, the original §203 lawyer campaign) on CTR. **The flagged CEO/CTO channel-fit risk from Dec 14 has not materialized** — the pilot campaigns (DE 7.22%, EN 8.64%) are converting at least as well on CTR as the gateway ones. Total spend across the 4: €138.69 over 2 days, on pace with the €40/day plan.
+
+**But only one ad is actually producing leads.** All 3 leads so far (0 from the other 3 campaigns) came from a single creative — the **"a5-kurz" short-form variant** in the DE Schritt 1 campaign. Traced them in the funnel DB (`ecommercefunnel` namespace, `lead`/`submission` tables): all 3 used the "Zugang" form on `/deutschland-inferenz/`, all reported `ki_nutzung: keine` (no current AI use), low volume (<1000 req/mo), and the "Firma" field was junk on all three (a placeholder, a repeated email, a username) — these read as curious individual clickers from the broad Advantage+ audience, not vetted B2B buyers. Worth noting for later: if "a5-kurz" keeps being the only converter, that's a signal to lean into short-form over the longer story-driven angles, not proof the story angles don't work (too few leads to tell yet).
+
+Sent each of the 3 a personalized reply from **info@konforme-ki.de** (now a working mailbox, credentials saved — see project memory) acknowledging their specific stated profession, asking their actual pain point/goal, and offering either immediate trial access (base_url + credits) or a cal.com call. No replies yet (sent same-day). Re-check in a few days.
+
+**Harvey (EN front-desk cold outreach) — status + an incident:**
+- 503 emails sent (up from 478 on Dec 14), ~150 more drafted/approved and queued, discovery actively importing more businesses (HVAC pool now 1,190).
+- Two new verticals added since Dec 14: roofing contractor, auto repair.
+- Still only **2 replies total**, both auto out-of-office, unchanged from Dec 14 — **re-verified as a real number, not stale**: the reply poller (`harvey-inbox-tick`) had been failing for ~4 hours today due to a cluster-wide CPU over-commit (shared node, unrelated namespaces reserving more CPU than available — not a harvey or konforme-ki bug). Jguese fixed the scheduling, confirmed harvey-tick and harvey-inbox-tick are running cleanly again (drafts grew 1114→1159 in the next cycle), and a fresh DB check post-fix still shows 2 replies — so the flat number is genuine, not a backlog artifact.
+
+**Next check-in:** a few days — watch for replies to the 3 personalized emails, watch whether EN campaigns start producing leads, keep letting harvey's new verticals ramp.
+
 ## Status 2026-12-14 — Meta Ads live, DE+EN, check again tomorrow
 
 **Live campaigns (all €10.00/day, Ad account "John" 929229471945003, pixel `1590666016030768`):**
