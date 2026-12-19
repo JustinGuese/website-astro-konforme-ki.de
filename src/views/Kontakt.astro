@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import FormBlock from '@justinguese/astro-kit/FormBlock.astro';
 import ConversionTracking from '@justinguese/astro-kit/ConversionTracking.astro';
 import SectionHeader from '@justinguese/astro-kit/SectionHeader.astro';
-import { site } from '../config/site';
+import { site, BOOKING_URL } from '../config/site';
 import { PILOT_CTA as PILOT_CTA_DE } from '../lib/angebot';
 import { PILOT_CTA as PILOT_CTA_EN } from '../lib/en/angebot';
 import { localeHref, type Locale } from '../i18n/routes';
@@ -77,6 +77,9 @@ const copy = {
         title: PILOT_CTA_DE,
         lead: 'Wir nehmen aktuell wenige Pilotprojekte für eigene Modelle an: auf Ihren Daten, Ihren Aufgaben und Ihren freigegebenen Beispielen (Opt-in), trainiert in der EU und vorab auf Ihren eigenen Testfällen geprüft. Senden Sie uns kurz Ihre Eckdaten.',
       },
+      chat: 'Sie interessieren sich für den Chat-Tarif (€29/Monat) — senden Sie uns kurz Ihre Kontaktdaten.',
+      pro: 'Sie interessieren sich für den Pro-Tarif (€99/Monat) — senden Sie uns kurz Ihre Kontaktdaten.',
+      dossier: 'Sie interessieren sich für das §203-Freigabedossier (€39) — senden Sie uns kurz Ihre Kontaktdaten.',
       onboarding:
         'Sie interessieren sich für den §203-/DSGVO-Machbarkeits-Check (€1.900–9.000) — senden Sie uns kurz Ihre Kontaktdaten, wir vereinbaren ein Erstgespräch.',
       sidecar:
@@ -166,6 +169,9 @@ const copy = {
         title: PILOT_CTA_EN,
         lead: 'We are currently accepting a small number of pilot projects for your own model: trained in the EU on your data, your tasks and your approved examples (opt-in), and evaluated upfront on your own test cases. Send us a brief overview of your setup.',
       },
+      chat: 'Interested in the Chat plan (€29/month)? Send us your contact details.',
+      pro: 'Interested in the Pro plan (€99/month)? Send us your contact details.',
+      dossier: 'Interested in the Section 203 Clearance Dossier (€39)? Send us your contact details.',
       onboarding:
         'Interested in the Section 203 / GDPR feasibility check (€1,900–9,000)? Send us your contact details and we will arrange an initial call.',
       sidecar:
@@ -327,6 +333,12 @@ const copy = {
           {ui.forms.privacyConsentPrefix}<a href={privacyHref} class="underline hover:text-ink">{ui.common.privacyPolicyLabel}</a>{ui.forms.privacyConsentSuffix}
         </p>
       </FormBlock>
+      <p class="mt-5 text-center text-sm text-ink-soft">
+        {lang === 'en' ? 'Rather talk?' : 'Lieber direkt sprechen?'}{' '}
+        <a href={BOOKING_URL} class="underline hover:text-ink" data-cta="kontakt-cal" target="_blank" rel="noopener">
+          {lang === 'en' ? 'Book a 30-minute call' : '30-Minuten-Termin buchen'}
+        </a>
+      </p>
     </div>
   </section>
 

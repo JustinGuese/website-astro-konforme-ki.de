@@ -7,10 +7,10 @@ export { tarifAlsTier };
 /** `/en/germany-inference#zugang` with tier attribution — see `Tarif.tarifId`. */
 export const zugangHref = (tarifId: string) => `/en/germany-inference?tarif=${tarifId}#zugang`;
 
-/** `/en/checkout` with product selection — for fixed-price Stripe plans (dossier, chat, pro). */
-export const kaufHref = (produktKey: string) => `/en/checkout?produkt=${produktKey}`;
+/** No self-serve checkout (2026-12-19): fixed-price plans lead to the contact page. */
+export const kaufHref = (produktKey: string) => `/en/contact?interesse=${produktKey}`;
 
-/** Section 203 Clearance Dossier (€39) via Stripe Checkout. */
+/** Section 203 Clearance Dossier (€39), on request. */
 export const dossierHref = kaufHref('dossier');
 
 export const LEITER: Stufe[] = [
@@ -45,7 +45,7 @@ export const LEITER: Stufe[] = [
       'DPO approval template with rationale text',
       'TOM description and subprocessor list',
     ],
-    cta: { label: 'Order dossier', href: dossierHref },
+    cta: { label: 'Request dossier', href: dossierHref },
     hervorgehoben: true,
     hinweis: 'Fully credited toward a subsequent Compliance subscription.',
   },
@@ -114,7 +114,7 @@ export const NUTZUNGSMODELLE: Tarif[] = [
       'EU routing (Pillar 1)',
       'Fair-use message limit',
     ],
-    cta: { label: 'Subscribe now', href: kaufHref('chat') },
+    cta: { label: 'Contact us', href: kaufHref('chat') },
     hervorgehoben: true,
     hinweis:
       'Without Section 203 addendum: Pillar 1 routes to EU providers whom we cannot bind to statutory secrecy. For statutory secrets: Germany Inference.',
@@ -131,7 +131,7 @@ export const NUTZUNGSMODELLE: Tarif[] = [
       'Pillar 1 or 2 selectable',
       'Priority queue',
     ],
-    cta: { label: 'Subscribe now', href: kaufHref('pro') },
+    cta: { label: 'Contact us', href: kaufHref('pro') },
   },
 ];
 
@@ -150,7 +150,7 @@ export const SERVICE_TARIFE: Tarif[] = [
       'DPO approval template with rationale text',
       'Fully credited toward a later Compliance subscription',
     ],
-    cta: { label: 'Order dossier', href: dossierHref },
+    cta: { label: 'Request dossier', href: dossierHref },
   },
   {
     tarifId: 'compliance',

@@ -17,7 +17,6 @@ export const DE_TO_EN: Record<string, string> = {
   '/ki-check': '/en/ai-check',
   '/eu-ki-recht': '/en/eu-ai-law',
   '/unterlagen': '/en/documents',
-  '/kasse': '/en/checkout',
   '/danke': '/en/thank-you',
 };
 

@@ -24,6 +24,9 @@ export default defineConfig({
   // ausgeschlossen, damit die Weiterleitungsseiten nicht neben dem Ziel
   // indexiert werden.
   redirects: {
+    // Self-serve checkout removed 2026-12-19: contact form / cal.com only.
+    '/kasse': '/kontakt',
+    '/en/checkout': '/en/contact',
     '/eu-inferenz': '/deutschland-inferenz',
     '/router': '/',
     '/sidecar': '/',
@@ -43,6 +46,8 @@ export default defineConfig({
         legalPaths: ['/impressum', '/datenschutz', '/agb', '/rdg-hinweis'],
         exclude: [
           '/pdf-quelle',
+          '/kasse',
+          '/en/checkout',
           '/eu-inferenz',
           '/router',
           '/sidecar',

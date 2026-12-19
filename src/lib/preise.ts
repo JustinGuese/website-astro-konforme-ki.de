@@ -22,15 +22,13 @@ export interface Tarif {
 export const zugangHref = (tarifId: string) => `/deutschland-inferenz?tarif=${tarifId}#zugang`;
 
 /**
- * `/kasse` mit Produkt-Auswahl — für die drei Tarife mit fixem Stripe-Preis
- * (Dossier, Chat, Pro). Alles andere (Compliance, Onboarding) bleibt beim
- * Formular: beide erfordern einen gegengezeichneten AVV bzw. eine
- * individuelle §203-Zusatzvereinbarung, was kein Self-Serve-Checkout leistet.
+ * Kein Self-Serve-Checkout (Entscheidung 2026-12-19): Chat, Pro und Dossier führen
+ * zur Kontaktseite, `?interesse=` sagt, worum es geht.
  */
-export const kaufHref = (produktKey: string) => `/kasse?produkt=${produktKey}`;
+export const kaufHref = (produktKey: string) => `/kontakt?interesse=${produktKey}`;
 
 /**
- * Das §203-Freigabedossier (€39) läuft über Stripe Checkout. `dossierHref`
+ * Das §203-Freigabedossier (€39) wird angefragt. `dossierHref`
  * bleibt als Name erhalten, damit an dieser einen Stelle nichts anderes
  * anzupassen ist, falls der Produkt-Key sich einmal ändert.
  */
@@ -80,7 +78,7 @@ export const LEITER: Stufe[] = [
       'DSB-Freigabevorlage mit Begründungstext',
       'TOM-Beschreibung und Subprozessorenliste',
     ],
-    cta: { label: 'Dossier bestellen', href: dossierHref },
+    cta: { label: 'Dossier anfragen', href: dossierHref },
     hervorgehoben: true,
     hinweis: 'Wird bei einem späteren Compliance-Abo vollständig verrechnet.',
   },
@@ -153,7 +151,7 @@ export const NUTZUNGSMODELLE: Tarif[] = [
       'EU-Routing (Säule 1)',
       'Fair-Use Nachrichtenlimit',
     ],
-    cta: { label: 'Jetzt abonnieren', href: kaufHref('chat') },
+    cta: { label: 'Anfragen', href: kaufHref('chat') },
     hervorgehoben: true,
     hinweis: 'Ohne §203-Zusatzvereinbarung: Säule 1 routet an EU-Anbieter, die wir nicht zur Verschwiegenheit verpflichten können. Für Berufsgeheimnisse: Deutschland-Inferenz.',
   },
@@ -169,7 +167,7 @@ export const NUTZUNGSMODELLE: Tarif[] = [
       'Säule 1 oder 2 wählbar',
       'Priorisierte Warteschlange',
     ],
-    cta: { label: 'Jetzt abonnieren', href: kaufHref('pro') },
+    cta: { label: 'Anfragen', href: kaufHref('pro') },
   },
 ];
 
@@ -188,7 +186,7 @@ export const SERVICE_TARIFE: Tarif[] = [
       'DSB-Freigabevorlage mit Begründungstext',
       'Vollständig anrechenbar auf das spätere Compliance-Abo',
     ],
-    cta: { label: 'Dossier bestellen', href: dossierHref },
+    cta: { label: 'Dossier anfragen', href: dossierHref },
   },
   {
     tarifId: 'compliance',
@@ -244,7 +242,7 @@ export function tarifAlsTier(tarif: Tarif): Tier {
 }
 
 /**
- * Die drei über Stripe kaufbaren Tarife — Dossier, Chat, Pro. `/kasse` sucht
+ * Die drei Tarife mit festem Preis — Dossier, Chat, Pro. Gesucht wird
  * hierüber Name/Preis/Beschreibung, statt sie ein zweites Mal zu pflegen.
  * Bewusst eine feste Liste statt eines Felds auf `Tarif`: welche Tarife
  * kaufbar sind, ist eine Entscheidung dieser einen Stelle, keine, die über

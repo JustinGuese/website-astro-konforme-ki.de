@@ -26,7 +26,6 @@ const ROUTE_PAIRS = [
   { de: '/ki-check', en: '/en/ai-check' },
   { de: '/eu-ki-recht', en: '/en/eu-ai-law' },
   { de: '/unterlagen', en: '/en/documents' },
-  { de: '/kasse', en: '/en/checkout' },
   { de: '/danke', en: '/en/thank-you' },
 ];
 

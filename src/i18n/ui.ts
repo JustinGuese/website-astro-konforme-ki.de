@@ -106,18 +106,6 @@ export interface UiStrings {
     statusBlocked: string;
     statusApproved: string;
   };
-  checkout: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    selectionLabel: string;
-    proceedLabel: string;
-    loadingLabel: string;
-    stripeNoteBefore: string;
-    stripeNoteAfter: string;
-    notFoundText: string;
-    fallbackCta: string;
-  };
 }
 
 export const UI: Record<Locale, UiStrings> = {
@@ -253,18 +241,6 @@ export const UI: Record<Locale, UiStrings> = {
       statusBlocked: 'GESPERRT · fail closed',
       statusApproved: 'Freigegeben',
     },
-    checkout: {
-      eyebrow: 'Kasse',
-      title: 'Fast geschafft.',
-      lead: 'Sie werden zu Stripe weitergeleitet, unserem Zahlungsanbieter. Die Zahlung selbst läuft vollständig auf deren gesicherten Seiten.',
-      selectionLabel: 'Ihre Auswahl',
-      proceedLabel: 'Weiter zur sicheren Bezahlung',
-      loadingLabel: 'Wird geladen …',
-      stripeNoteBefore: 'Zahlungsabwicklung über Stripe. Mit dem Fortfahren stimmen Sie unserer ',
-      stripeNoteAfter: ' zu.',
-      notFoundText: 'Dieses Produkt konnte nicht gefunden werden.',
-      fallbackCta: 'Stattdessen Zugangsschlüssel anfragen',
-    },
   },
   en: {
     htmlLang: 'en',
@@ -382,18 +358,6 @@ export const UI: Record<Locale, UiStrings> = {
       modalNoteAfter: '. Below: CSV preview of the same record.',
       statusBlocked: 'BLOCKED · fail closed',
       statusApproved: 'Approved',
-    },
-    checkout: {
-      eyebrow: 'Checkout',
-      title: 'Almost done.',
-      lead: 'You will be redirected to Stripe, our payment provider. Payment itself is processed entirely on their secured pages.',
-      selectionLabel: 'Your selection',
-      proceedLabel: 'Proceed to secure payment',
-      loadingLabel: 'Loading…',
-      stripeNoteBefore: 'Payments are processed via Stripe. By continuing, you agree to our ',
-      stripeNoteAfter: '.',
-      notFoundText: 'This product could not be found.',
-      fallbackCta: 'Request access key instead',
     },
   },
 };
